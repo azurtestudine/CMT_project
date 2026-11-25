@@ -5,30 +5,16 @@
 #include <math.h>
 #include <string.h>
 
-struct GpsPoint {
-    double latitude;
-    double longitude;
-    double altitude;
-    double x;
-    double y;
-    double z;
+struct building {
+    int id;
+    int statistical_area;
+    int old_statistical_area;
+    int capacity;
+    double style;
 };
 
-struct GpsPoint {
-    double latitude;
-    double longitude;
-    double altitude;
-    double x;
-    double y;
-    double z;
+struct individual {
+    int housing_id;
+    char ethnicity;
 };
 
-struct GpsPoint {
-    double latitude;
-    double longitude;
-    double altitude;
-    double x;
-    double y;
-    double z;
-};
-jespere ca marche
