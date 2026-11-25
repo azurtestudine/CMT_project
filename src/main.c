@@ -15,6 +15,6 @@ struct building {
 
 struct individual {
     int housing_id;
-    char ethnicity;
+    char * ethnicity;
 };
 
