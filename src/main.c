@@ -5,34 +5,27 @@
 #include <math.h>
 #include <string.h>
 
+// 0. base code
 struct individual {
     int housing_id;
     char * ethnicity;
 };
 
-struct inhabitants {
-    int housing_id;
-    struct individual; //list of individuals
-};
-
 struct building {
     int id;
+    int neighbors_id[10];
     int statistical_area;
     int old_statistical_area;
     int capacity;
+    int actual_occupation;
     double style;
-    struct * inhabitants;
+    struct individual individuals[1000];
 }; 
 
-n_polygon= length(building_list)
-map= n_polygons;
+building_list= ???
+n_buildings= length(building_list);
 
-void setup(init_distribution, map){
-    for (int i=0; i<n_polygones; i++){
-
-    }
-}
-
+// 1. File reading
 int read_file(void) {
     FILE*f =fopen ("BasicBuildingsShp_attributs.csv", "r" )
     if (f==NULL) {
@@ -63,3 +56,28 @@ int read_file(void) {
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
 //./read_csv
+
+
+// 2. setup
+
+// table 
+double init_distribution[n_groups*n_buildings];
+
+void setup(distribution, map){
+    srandom(time(NULL));
+    //distribution is a table n x 4 of (stat. area, jew share, arab share, other share)
+
+    for (int k=0; k<n_area; k++){
+        for (int i=0; i<n_buildings; i++){
+            if (building_list[i].statistical_area=distribution[4*k]){
+                //randomness
+                double randomDomaine = RAND_MAX + 1.0;
+                double nombre = random() / randomDomaine;
+                double jew_share =  ;
+                arab_share, other_share;
+
+                
+            }
+        }
+    }
+}
