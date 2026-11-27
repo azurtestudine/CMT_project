@@ -19,15 +19,22 @@ struct building {
     int capacity;
     int actual_occupation;
     double style;
-    struct individual individuals[1000];
+    struct individual individuals[150]; //our max is 138
 }; 
 
-building_list= ???
-n_buildings= length(building_list);
+struct zone {
+    int id;
+    struct building building_list[200]; //our max is 177
+}
+
+//Jews, Muslims and other
+n_groups= 3;
 
 // 1. File reading
+
+//building data
 int read_file(void) {
-    FILE*f =fopen ("BasicBuildingsShp_attributs.csv", "r" )
+    FILE*f =fopen ("BasicBuildingsShp_attributs.csv", "r" );
     if (f==NULL) {
         perror("Error");
         return 1;
@@ -52,6 +59,22 @@ int read_file(void) {
     //printf("%d houses read\n", count);
     return 0;
 }
+
+
+building_list= sizeof()
+n_buildings= length(building_list);
+
+//zones data
+int read_file(void) {
+    FILE*f =fopen ("yaffo_zones_final.csv", "r" );
+    if (f==NULL) {
+        perror("Error");
+        return 1;
+    }
+}
+
+
+
 
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
@@ -81,3 +104,8 @@ void setup(distribution, map){
         }
     }
 }
+
+// 3. Model
+double p_0= 0.05;
+double p= p_0 + (1-p_0)*D;
+Q=1-p;
