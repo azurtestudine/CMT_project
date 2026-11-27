@@ -32,3 +32,34 @@ void setup(init_distribution, map){
 
     }
 }
+
+int read_file(void) {
+    FILE*f =fopen ("BasicBuildingsShp_attributs.csv", "r" )
+    if (f==NULL) {
+        perror("Error");
+        return 1;
+    }
+
+    // juste pour verifier le nombre de lignes quil y a mais bon 
+    
+    //char line[256];
+    //fgets(line, sizeof line, f);          
+
+    //int id, nature, capacity, region;
+    //int count = 0;
+    //while (fgets(line, sizeof line, f) != NULL) {
+        //if (sscanf(line, "%d,%d,%d,%d", &id, &nature, &capacity, &region) == 4) {
+            //printf("House %d: nature=%d capacity=%d region=%d\n",
+                   //id, nature, capacity, region);
+            //count++;
+        //}
+    //}
+
+    fclose(f);
+    //printf("%d houses read\n", count);
+    return 0;
+}
+
+// à mettre dans le terminal 
+//gcc read_csv.c -o read_csv
+//./read_csv
