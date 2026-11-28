@@ -10,6 +10,7 @@
 #define MAX_Build_ind 150  //our max is 138
 #define MAX_Build_nghb 10
 #define MAX_Area_build 200  //our max is 177
+#define n_groups 3
 
 // 0. base code
 struct individual {
@@ -34,18 +35,15 @@ struct area {
     int population;
     int house_ids[MAX_Area_build];
     int n_houses; 
-}
-
-//Jews, Muslims and other
-int n_groups = 3;
-
+};
 
 // 1. File reading
 // Function prompted by AI 
 // Building data
 struct building building_list[MAX_Build];
-int read_building(void) {
-    FILE*f =fopen ("BasicBuildingsShp_attributs.csv", "r" );
+int read_building(struct building * building_list) {
+    FILE*f =fopen ("../data/BasicBuildingsShp_attributs.csv", "r" );
+    
     if (f==NULL) {
         perror("Error");
         return 1;
@@ -85,7 +83,7 @@ int read_building(void) {
         b.statistical_area = atoi(token);
 
         building_list[n] = b;
-        n = n + 1;
+        n ++;
     }
     // juste pour verifier le nombre de lignes quil y a mais bon 
     
@@ -107,9 +105,9 @@ int read_building(void) {
 }
 
 // Area data
-struct area stat_areas[MAX_Area];
-int read_areas(void) {
-    FILE *f = fopen("yaffo_zones_final.csv", "r");
+struct area area_list[MAX_Area];
+int read_areas(struct area * area_list) {
+    FILE *f = fopen("../data/yaffo_zones_final.csv", "r");   
     if (f == NULL) {
         perror("Error");
         return 1;
@@ -158,8 +156,8 @@ int read_areas(void) {
             a.house_ids[a.n_houses] = atoi(token);
             a.n_houses = a.n_houses + 1;
         }
-
-        stat_areas[n] = a;
+        printf("%d\n",a.n_houses);
+        area_list[n] = a;
         n = n + 1;
     }
 
@@ -174,46 +172,22 @@ int read_areas(void) {
 
 // 2. setup
 
-// table 
-double init_distribution[n_groups*n_buildings];
-
-void setup(distribution, map){
-    srandom(time(NULL));
-    //distribution is a table n x 4 of (stat. area, jew share, arab share, other share)
-
-    for (int k=0; k<n_area; k++){
-        for (int i=0; i<n_buildings; i++){
-            if (building_list[i].statistical_area=distribution[4*k]){
-                //randomness
-                double randomDomaine = RAND_MAX + 1.0;
-                double nombre = random() / randomDomaine;
-                double jew_share =  ;
-                arab_share, other_share;
-
-                
-            }
-        }
-    }
-}
-
-// 2. Model
-double d= 0;
-double p_0= 0.05;
-double p = p_0+(1-p_0)*d;
-double q = 1-p;
-
-
-
-
 // Main
 
 int main(void){
     
     //tests
-    read_building();
+    printf("function read worked ? %d\n\n",read_building(building_list));
     printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
     building_list[0].id, building_list[0].capacity, building_list[0].style);
-
     printf("181. \n id: %d \n capacity: %d \n style: %f \n\n",
     building_list[180].id, building_list[180].capacity, building_list[180].style);
+
+    printf("function read worked ? %d\n\n",read_areas(area_list));
+    printf("1. \n id_2022: %d \n pop: %d \n building ids: %ls \n\n",
+    area_list[0].id_2022, area_list[0].population, area_list[0].house_ids);
+    printf("5. \n id_2022: %d \n pop: %d \n building ids: %ls \n\n",
+    area_list[4].id_2022, area_list[4].population, area_list[4].house_ids);
+    
+    return 0;
 }
