@@ -191,3 +191,59 @@ int main(void){
     
     return 0;
 }
+
+// 3. Model
+// 3.1 Dissonance D
+
+//dissonance levels
+# define zero 0.0
+# define very_low 0.05
+# define low 0.2
+# define intermediate 0.5
+# define high 0.8
+# define very_high 0.95
+
+//define our agent PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL
+//ethnicities // NE MARCHE PAS AVEC CHAR
+#define Aj 0 //Aj is Jewish agent
+#define Am 1 //Am is muslim Arab
+#define Ac 2 //Ac is christian Arab agent
+
+//styles
+#define oriental 0
+#define block 1 
+
+// Dissonance between an agent and a house
+double dissonance_h [3][2] = {
+    [Aj] = {[oriental]= intermediate, [block]= zero}, 
+    [Am]= {[oriental]= zero, [block]= high}, 
+    [Ac]= {[oriental]= zero, [block]= high} 
+};
+
+double Dh(struct individual agent, struct building b) {
+    double result= dissonance_h[agent.ethnicity][oriental]*(1-b.style)+ dissonance_h[agent.ethnicity][block] * b.style;
+    return result;
+}
+// Dissonance between householder and neighbors
+double dissonance_p[3][3] = {
+    [Aj] = {[Aj] = zero,         [Am] = very_high, [Ac] = high}, //every line is an agent, and each column is a neighbor
+    [Am] = {[Aj] = high,         [Am] = zero,      [Ac] = very_low},
+    [Ac] = {[Aj] = intermediate, [Am] = low,       [Ac] = zero}
+};
+
+//fraction of agents of each identities
+double fraction_J= //A FAIRE: FRACTION PAR AGENTS 
+
+double Dp(struct individual agent, struct building neighbor) {
+    double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
+    return result;
+}
+
+double alpha_h;
+double alpha_p;
+double dissonance = 1 - (1-alpha_h*Dh)*(1-alpha_p*Dp); 
+
+
+double p_0= 0.05;
+double p= p_0 + (1-p_0)*D;
+Q=1-p;
