@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 
+//Model limits
 #define MAX_individual 100000
 #define MAX_Build 2000
 #define MAX_Area 100
@@ -14,10 +15,25 @@
 #define MAX_Agents 15000 
 #define n_groups 3
 
+//Define ethnicities // NE MARCHE PAS AVEC CHAR
+#define Aj 0 //Aj is Jewish agent
+#define Am 1 //Am is muslim Arab
+#define Ac 2 //Ac is christian Arab agent
+
+//Dissonance levels
+# define zero 0.0
+# define very_low 0.05
+# define low 0.2
+# define intermediate 0.5
+# define high 0.8
+# define very_high 0.95
+
+
 // 0. base code
 struct individual {
     int id;
     int housing_id;
+    int dissonance;
     int ethnicity; // 1 jew, 2 arab, 3 other
 };
 
@@ -231,11 +247,15 @@ int setup(double distribution[][4],
             building_list[building_selected].individual_ids[building_list[building_selected].actual_occupation]=ind.id;
 
             if (i<ceil(area_list[k].population * jew_percent)){
-                ind.ethnicity=1;
+                ind.ethnicity=Aj;
             }
             
-            if (i<ceil(area_list[k].population * arab_percent)){
-                ind.ethnicity=1;
+            else if (i<ceil(area_list[k].population * (arab_percent+jew_percent))){
+                ind.ethnicity=Am;
+            }
+
+            else if (i>ceil(area_list[k].population * (arab_percent+jew_percent))){
+                ind.ethnicity=Am;
             }
 
                 
@@ -245,21 +265,6 @@ int setup(double distribution[][4],
 
     return pop_tot;
 }
-
-// 2. Model
-double d= 0;
-double p_0= 0.05;
-double p = p_0+(1-p_0)*d;
-double q = 1-p;
-
-
-
-
-
-
-
-
-
 
 
 // Main
@@ -292,19 +297,7 @@ int main(void){
 // 3. Model
 // 3.1 Dissonance D
 
-//Dissonance levels
-# define zero 0.0
-# define very_low 0.05
-# define low 0.2
-# define intermediate 0.5
-# define high 0.8
-# define very_high 0.95
-
 //////// PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL et faut individual agents
-//Define ethnicities // NE MARCHE PAS AVEC CHAR
-#define Aj 0 //Aj is Jewish agent
-#define Am 1 //Am is muslim Arab
-#define Ac 2 //Ac is christian Arab agent
 
 //Define styles
 #define oriental 0
