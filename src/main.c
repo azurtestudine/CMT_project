@@ -323,60 +323,60 @@ double dissonance_p[3][3] = {
 
 double Dp(struct individual agent, struct building house) {
 
-//Number of agents of each identities and total
-int number_J= 0;
-int number_M=0;
-int number_C=0;
+    //Number of agents of each identities and total
+    int number_J= 0;
+    int number_M=0;
+    int number_C=0;
 
-int i=0;
-while (i< house.nb_neighbors){
-    int nearby_building_id =house.neighbors_id[i];
-    struct building nearby_building = building_list[nearby_building_id]; //pas sure du nearby
+    int i=0;
+    while (i< house.nb_neighbors){
+        int nearby_building_id =house.neighbors_id[i];
+        struct building nearby_building = building_list[nearby_building_id]; //pas sure du nearby
 
-    int j=0;
-    while (j< nearby_building.actual_occupation){
-        int nearby_resident_id= nearby_building.individual_ids[j];
-        struct individual nearby_resident = agent_list[nearby_resident_id];
+        int j=0;
+        while (j< nearby_building.actual_occupation){
+            int nearby_resident_id= nearby_building.individual_ids[j];
+            struct individual nearby_resident = agent_list[nearby_resident_id];
 
-        if (nearby_resident.ethnicity == Aj) {
-                number_J = number_J + 1;
-            }
-            if (nearby_resident.ethnicity == Am) {
-                number_M = number_M + 1;
-            }
-            if (nearby_resident.ethnicity == Ac) {
-                number_C = number_C + 1;
-            }
-            j += 1;
+            if (nearby_resident.ethnicity == Aj) {
+                    number_J = number_J + 1;
+                }
+                if (nearby_resident.ethnicity == Am) {
+                    number_M = number_M + 1;
+                }
+                if (nearby_resident.ethnicity == Ac) {
+                    number_C = number_C + 1;
+                }
+                j += 1;
 
+        }
+        i+= 1;
     }
-    i+= 1;
-}
 
-int total = number_J + number_M + number_C;
-if (total== 0) {
-    return 0.0;
-}
+    int total = number_J + number_M + number_C;
+    if (total== 0) {
+        return 0.0;
+    }
 
-//Fraction of agents of each ethnicities
-double fraction_J = (double) number_J / total;
-double fraction_M = (double) number_M / total;
-double fraction_C = (double) number_C / total;
+    //Fraction of agents of each ethnicities
+    double fraction_J = (double) number_J / total;
+    double fraction_M = (double) number_M / total;
+    double fraction_C = (double) number_C / total;
 
-// Dp formula result
-double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
-return result;
-}
+    // Dp formula result
+    double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
+    return result;
+    }
 
-//Total dissonance (general formula with both Dh and Dp)
-double alpha_h= 0; //BESOIN D'INITIALISATION MAIS ON DOIT POUVOIR CHANGER
-double alpha_p= 0; 
+    //Total dissonance (general formula with both Dh and Dp)
+    double alpha_h= 1; //BESOIN D'INITIALISATION MAIS ON DOIT POUVOIR CHANGER
+    double alpha_p= 1; 
 
-double dissonance_total(struct individual agent, struct building house){
-    return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
-    
-}
+    double dissonance_total(struct individual agent, struct building house){
+        return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
+        
+    }
 
-//double p_0= 0.05;
-//double p= p_0 + (1-p_0)*D;
-//Q=1-p;
+    //double p_0= 0.05;
+    //double p= p_0 + (1-p_0)*D;
+    //Q=1-p;
