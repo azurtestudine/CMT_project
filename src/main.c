@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 
+#define MAX_individual 100000
 #define MAX_Build 2000
 #define MAX_Area 100
 #define MAX_Build_ind 150  //our max is 138
@@ -14,8 +15,9 @@
 
 // 0. base code
 struct individual {
+    int id;
     int housing_id;
-    char * ethnicity;
+    int ethnicity; // 1 jew, 2 arab, 3 other
 };
 
 struct building {
@@ -33,6 +35,9 @@ struct area {
     int id_2022;
     int id_1995;
     int population;
+    double jew_percent;
+    double arab_percent;
+    double other_percent;
     int house_ids[MAX_Area_build];
     int n_houses; 
 };
@@ -40,6 +45,8 @@ struct area {
 // 1. File reading
 // Function prompted by AI 
 // Building data
+struct individual individual_list[MAX_individual];
+
 struct building building_list[MAX_Build];
 int read_building(struct building * building_list) {
     FILE*f =fopen ("../data/BasicBuildingsShp_attributs.csv", "r" );
@@ -171,9 +178,85 @@ int read_areas(struct area * area_list) {
 //./read_csv
 
 // 2. setup
+// table
+
+void removeElement(int* arr, int* size, int index) {
+    if (index < 0 || index >= *size) return;
+    memmove(&arr[index], &arr[index + 1], (*size - index - 1) * sizeof(int));
+    (*size)--;
+}
+
+int setup(double distribution[][4],
+          struct area *area_list, int n_area,
+          struct building *building_list,
+          struct individual *individual_list){
+    srandom(time(NULL));
+    int pop_tot=0;
+    //distribution is a table n x 4 of (stat. area, jew share, arab share, other share)
+
+    for (int k=0; k<n_area; k++){
+        
+        pop_tot+=area_list[k].population;
+        int n = area_list[k].n_houses;
+        int available_buildings[n];
+        memcpy(available_buildings[k], area_list, n); 
+        
+        double jew_percent= area_list[k].jew_percent;
+        double arab_percent= area_list[k].arab_percent;
+        double other_percent= 100-jew_percent-arab_percent;
+
+        for (int i=0; i<area_list[k].population; i++){
+            
+            n=sizeof(available_buildings);
+            double randomDomaine = RAND_MAX + 1.0;
+            double random_n = floor(random() / randomDomaine *n);
+            int building_selected = available_buildings[n];
+            building_list[building_selected].actual_occupation++; 
+                building_list[]; // id=position in list
+            
+            if (building_list[building_selected].actual_occupation==building_list[building_selected].capacity){
+                removeElement(available_buildings, n ,random_n);
+            }
+
+            struct individual ind;
+            memset(&ind, 0, sizeof ind);
+            ind.id = pop_tot +i; //pas sur
+            ind.housing_id = building_selected;
+            building_list[building_selected].individual_ids[building_list[building_selected].actual_occupation]=ind.id;
+
+            if (i<ceil(area_list[k].population * jew_percent)){
+                ind.ethnicity=1;
+            }
+            
+            if (i<ceil(area_list[k].population * arab_percent)){
+                ind.ethnicity=1;
+            }
+
+                
+            individual_list[ind.id]=ind;
+        }
+    }
+
+    return pop_tot;
+}
+
+// 2. Model
+double d= 0;
+double p_0= 0.05;
+double p = p_0+(1-p_0)*d;
+double q = 1-p;
+
+
+
+
+
+
+
+
+
+
 
 // Main
-
 int main(void){
     
     //tests
@@ -184,10 +267,20 @@ int main(void){
     building_list[180].id, building_list[180].capacity, building_list[180].style);
 
     printf("function read worked ? %d\n\n",read_areas(area_list));
-    printf("1. \n id_2022: %d \n pop: %d \n building ids: %ls \n\n",
-    area_list[0].id_2022, area_list[0].population, area_list[0].house_ids);
-    printf("5. \n id_2022: %d \n pop: %d \n building ids: %ls \n\n",
-    area_list[4].id_2022, area_list[4].population, area_list[4].house_ids);
-    
+    printf("1. \n id_2022: %d \n pop: %d \n building: \n\n",
+        area_list[0].id_2022, area_list[0].population);
+    printf("building: %d \n\n", area_list[0].house_ids[30]);
+
+    printf("5. \n id_2022: %d \n pop: %d \n building ids: \n\n",
+        area_list[4].id_2022, area_list[4].population);
+    int i=0;
+    //while (area_list[4].house_ids[i]!= 0){
+        //printf("building: %d \n\n", area_list[4].house_ids[i]);
+        //i++;
+    //}
+
+
     return 0;
 }
+
+
