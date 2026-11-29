@@ -11,6 +11,7 @@
 #define MAX_Build_ind 150  //our max is 138
 #define MAX_Build_nghb 10
 #define MAX_Area_build 200  //our max is 177
+#define MAX_Agents 15000 
 #define n_groups 3
 
 // 0. base code
@@ -23,10 +24,11 @@ struct individual {
 struct building {
     int id;
     int neighbors_id[MAX_Build_nghb];
+    int nb_neighbors; // Combien de voisins on a 
     int statistical_area;
     int old_statistical_area;
     int capacity;
-    int actual_occupation;
+    int actual_occupation; 
     double style;
     int individual_ids[MAX_Build_ind]; 
 }; 
@@ -173,6 +175,10 @@ int read_areas(struct area * area_list) {
     return n;
 }
 
+//Agent data
+struct individual agent_list[MAX_Agents];
+int number_agents=0; 
+
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
 //./read_csv
@@ -283,4 +289,103 @@ int main(void){
     return 0;
 }
 
+// 3. Model
+// 3.1 Dissonance D
 
+//Dissonance levels
+# define zero 0.0
+# define very_low 0.05
+# define low 0.2
+# define intermediate 0.5
+# define high 0.8
+# define very_high 0.95
+
+//////// PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL et faut individual agents
+//Define ethnicities // NE MARCHE PAS AVEC CHAR
+#define Aj 0 //Aj is Jewish agent
+#define Am 1 //Am is muslim Arab
+#define Ac 2 //Ac is christian Arab agent
+
+//Define styles
+#define oriental 0
+#define block 1 
+
+// Dissonance between an agent and a house
+double dissonance_h [3][2] = {
+    [Aj] = {[oriental]= intermediate, [block]= zero}, 
+    [Am]= {[oriental]= zero, [block]= high}, 
+    [Ac]= {[oriental]= zero, [block]= high} 
+};
+
+double Dh(struct individual agent, struct building b) {
+    double result= dissonance_h[agent.ethnicity][oriental]*(1-b.style)+ dissonance_h[agent.ethnicity][block] * b.style;
+    return result;
+}
+// Dissonance between householder and neighbors
+double dissonance_p[3][3] = {
+    [Aj] = {[Aj] = zero,         [Am] = very_high, [Ac] = high}, //every line is an agent, and each column is a neighbor
+    [Am] = {[Aj] = high,         [Am] = zero,      [Ac] = very_low},
+    [Ac] = {[Aj] = intermediate, [Am] = low,       [Ac] = zero}
+};
+
+double Dp(struct individual agent, struct building house) {
+
+//Number of agents of each identities and total
+int number_J= 0;
+int number_M=0;
+int number_C=0;
+
+int i=0;
+while (i< house.nb_neighbors){
+    int nearby_building_id =house.neighbors_id[i];
+    struct building nearby_building = building_list[nearby_building_id]; //pas sure du nearby
+
+    int j=0;
+    while (j< nearby_building.actual_occupation){
+        int nearby_resident_id= nearby_building.individual_ids[j];
+        struct individual nearby_resident = agent_list[nearby_resident_id];
+
+        if (nearby_resident.ethnicity == Aj) {
+                number_J = number_J + 1;
+            }
+            if (nearby_resident.ethnicity == Am) {
+                number_M = number_M + 1;
+            }
+            if (nearby_resident.ethnicity == Ac) {
+                number_C = number_C + 1;
+            }
+            j += 1;
+
+    }
+    i+= 1;
+}
+
+int total = number_J + number_M + number_C;
+if (total== 0) {
+    return 0.0;
+}
+
+//Fraction of agents of each ethnicities
+double fraction_J = (double) number_J / total;
+double fraction_M = (double) number_M / total;
+double fraction_C = (double) number_C / total;
+
+// Dp formula result
+double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
+return result;
+}
+
+//Total dissonance (general formula with both Dh and Dp)
+double alpha_h= 0; //BESOIN D'INITIALISATION MAIS ON DOIT POUVOIR CHANGER
+double alpha_p= 0; 
+
+double dissonance_total(struct individual agent, struct building house){
+    return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
+    
+}
+
+
+
+double p_0= 0.05;
+double p= p_0 + (1-p_0)*D;
+Q=1-p;
