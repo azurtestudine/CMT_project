@@ -377,8 +377,6 @@ double dissonance_total(struct individual agent, struct building house){
     
 }
 
-
-
-double p_0= 0.05;
-double p= p_0 + (1-p_0)*D;
-Q=1-p;
+//double p_0= 0.05;
+//double p= p_0 + (1-p_0)*D;
+//Q=1-p;
