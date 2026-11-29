@@ -63,7 +63,6 @@ struct area {
 // 1. File reading
 // Function prompted by AI 
 // Building data
-struct individual individual_list[MAX_individual];
 
 struct building building_list[MAX_Build];
 int read_building(struct building * building_list) {
@@ -83,11 +82,7 @@ int read_building(struct building * building_list) {
         return 1;   // empty file
     }
 
-    int n = 0;
     while (fgets(buffer, sizeof buffer, f) != NULL) {
-        if (n >= MAX_Build) break;   // protect our fixed-size array
-
-        // strip the trailing newline so it never pollutes the last field
         buffer[strcspn(buffer, "\r\n")] = '\0';
 
         struct building b;
@@ -110,23 +105,55 @@ int read_building(struct building * building_list) {
         building_list[n] = b;
         n ++;
     }
-    // juste pour verifier le nombre de lignes quil y a mais bon 
-    
-    //char line[256];
-    //fgets(line, sizeof line, f);          
+}
 
-    //int id, nature, capacity, region;
-    //int count = 0;
-    //while (fgets(line, sizeof line, f) != NULL) {
-        //if (sscanf(line, "%d,%d,%d,%d", &id, &nature, &capacity, &region) == 4) {
-            //printf("House %d: nature=%d capacity=%d region=%d\n",
-                   //id, nature, capacity, region);
-            //count++;
-        //}
-    //}
+// Neighbors data    
+int read_neighbors(struct building * building_list, int number_buildings){
+    FILE*f =fopen ("../data/Neighborhoods.csv", "r" );
+    
+    if (f==NULL) {
+        perror("Error");
+        return 1;
+    }
+
+    // Lire ligne par ligne
+    char buffer[256];
+
+    // skip the header line
+    if (fgets(buffer, sizeof buffer, f) == NULL) {
+        fclose(f);
+        return 1;   // empty file
+    }
+
+    while (fgets(buffer, sizeof buffer, f) != NULL) {
+        buffer[strcspn(buffer, "\r\n")] = '\0';
+    
+        //first number: the building we are finding the neighbors of
+        char * token = strtok(buffer, ",");
+        if (token == NULL) {
+            continue;
+        }
+
+        int house_id= atoi(token);
+        int index= house_id-1;
+
+        if (index < 0 || index >= number_buildings) {
+            continue;   //protection to ignore indexes outside our table
+        }
+
+        // next numbers: list of neighbors
+        token = strtok (NULL, ",");
+        while (token != NULL && building_list[index].nb_neighbors < MAX_Build_nghb) {
+            int position = building_list[index].nb_neighbors;
+            int index_neighbors_id= atoi(token);
+            building_list[index].neighbors_id[position]= index_neighbors_id;
+            building_list[index].nb_neighbors += 1;
+            token = strtok(NULL, ",");
+        }
+
+    }
     fclose(f);
-    printf("Loaded %d buildings\n", n);
-    return n;
+    return 0;
 }
 
 // Area data
@@ -195,6 +222,7 @@ int read_areas(struct area * area_list) {
 struct individual agent_list[MAX_Agents];
 int number_agents=0; 
 
+int init_population (struct area * area_list, int number_areas,struct building * building_list, int number_buildings)
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
 //./read_csv
@@ -331,7 +359,7 @@ double Dp(struct individual agent, struct building house) {
     int i=0;
     while (i< house.nb_neighbors){
         int nearby_building_id =house.neighbors_id[i];
-        struct building nearby_building = building_list[nearby_building_id]; //pas sure du nearby
+        struct building nearby_building = building_list[nearby_building_id -1 ]; //JE GARDE NEARBY?
 
         int j=0;
         while (j< nearby_building.actual_occupation){
