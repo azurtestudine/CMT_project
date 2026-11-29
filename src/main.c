@@ -73,7 +73,7 @@ int read_building(struct building * building_list) {
         return 1;
     }
 
-    // Lire ligne par ligne
+    // read each line
     char buffer[256];
 
     // skip the header line
@@ -116,10 +116,8 @@ int read_neighbors(struct building * building_list, int number_buildings){
         return 1;
     }
 
-    // Lire ligne par ligne
     char buffer[256];
 
-    // skip the header line
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
         return 1;   // empty file
@@ -165,10 +163,8 @@ int read_areas(struct area * area_list) {
         return 1;
     }
 
-    // Lire ligne par ligne
     char buffer[8192];   // rows carry many house ids, they are LONG
 
-    // skip the header line
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
         return 1;   // empty file
