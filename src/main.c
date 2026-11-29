@@ -201,7 +201,7 @@ int main(void){
 // 3. Model
 // 3.1 Dissonance D
 
-//dissonance levels
+//Dissonance levels
 # define zero 0.0
 # define very_low 0.05
 # define low 0.2
@@ -209,13 +209,13 @@ int main(void){
 # define high 0.8
 # define very_high 0.95
 
-//define our agent PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL
-//ethnicities // NE MARCHE PAS AVEC CHAR
+//////// PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL et faut individual agents
+//Define ethnicities // NE MARCHE PAS AVEC CHAR
 #define Aj 0 //Aj is Jewish agent
 #define Am 1 //Am is muslim Arab
 #define Ac 2 //Ac is christian Arab agent
 
-//styles
+//Define styles
 #define oriental 0
 #define block 1 
 
@@ -239,7 +239,7 @@ double dissonance_p[3][3] = {
 
 double Dp(struct individual agent, struct building house) {
 
-//number of agents of each identities and total
+//Number of agents of each identities and total
 int number_J= 0;
 int number_M=0;
 int number_C=0;
@@ -274,7 +274,7 @@ if (total== 0) {
     return 0.0;
 }
 
-//fraction of agents of each ethnicities
+//Fraction of agents of each ethnicities
 double fraction_J = (double) number_J / total;
 double fraction_M = (double) number_M / total;
 double fraction_C = (double) number_C / total;
