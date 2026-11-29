@@ -81,7 +81,7 @@ int read_building(struct building * building_list) {
         fclose(f);
         return 1;   // empty file
     }
-
+    int n=0;
     while (fgets(buffer, sizeof buffer, f) != NULL) {
         buffer[strcspn(buffer, "\r\n")] = '\0';
 
@@ -222,7 +222,10 @@ int read_areas(struct area * area_list) {
 struct individual agent_list[MAX_Agents];
 int number_agents=0; 
 
-int init_population (struct area * area_list, int number_areas,struct building * building_list, int number_buildings)
+int init_population (struct area * area_list, int number_areas,struct building * building_list, int number_buildings){
+    //TODO
+    return 0;
+}
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
 //./read_csv
@@ -359,7 +362,7 @@ double Dp(struct individual agent, struct building house) {
     int i=0;
     while (i< house.nb_neighbors){
         int nearby_building_id =house.neighbors_id[i];
-        struct building nearby_building = building_list[nearby_building_id -1 ]; //JE GARDE NEARBY?
+        struct building nearby_building = building_list[nearby_building_id -1 ]; 
 
         int j=0;
         while (j< nearby_building.actual_occupation){
@@ -367,15 +370,15 @@ double Dp(struct individual agent, struct building house) {
             struct individual nearby_resident = agent_list[nearby_resident_id];
 
             if (nearby_resident.ethnicity == Aj) {
-                    number_J = number_J + 1;
-                }
-                if (nearby_resident.ethnicity == Am) {
-                    number_M = number_M + 1;
-                }
-                if (nearby_resident.ethnicity == Ac) {
-                    number_C = number_C + 1;
-                }
-                j += 1;
+                number_J = number_J + 1;
+            }
+            if (nearby_resident.ethnicity == Am) {
+                number_M = number_M + 1;
+            }
+            if (nearby_resident.ethnicity == Ac) {
+                number_C = number_C + 1;
+            }
+            j += 1;
 
         }
         i+= 1;
@@ -397,7 +400,7 @@ double Dp(struct individual agent, struct building house) {
     }
 
     //Total dissonance (general formula with both Dh and Dp)
-    double alpha_h= 1; //BESOIN D'INITIALISATION MAIS ON DOIT POUVOIR CHANGER
+    double alpha_h= 1; //weights; change each run 
     double alpha_p= 1; 
 
     double dissonance_total(struct individual agent, struct building house){
