@@ -15,7 +15,7 @@
 #define MAX_Agents 15000 
 #define n_groups 3
 
-//Define ethnicities // NE MARCHE PAS AVEC CHAR
+//Define ethnicities 
 #define Aj 0 //Aj is Jewish agent
 #define Am 1 //Am is muslim Arab
 #define Ac 2 //Ac is christian Arab agent
@@ -28,6 +28,9 @@
 # define high 0.8
 # define very_high 0.95
 
+//Define styles
+#define oriental 0
+#define block 1 
 
 // 0. base code
 struct individual {
@@ -297,7 +300,7 @@ int setup(double distribution[][4],
 // Main
 int main(void){
     
-    //tests
+    //tests //AJOUTER CEUX DDE DISSONANCE ET METTRE LA PARTIE APRES???
     printf("function read worked ? %d\n\n",read_building(building_list));
     printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
     building_list[0].id, building_list[0].capacity, building_list[0].style);
@@ -324,12 +327,6 @@ int main(void){
 // 3. Model
 // 3.1 Dissonance D
 
-//////// PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL et faut individual agents
-
-//Define styles
-#define oriental 0
-#define block 1 
-
 // Dissonance between an agent and a house
 double dissonance_h [3][2] = {
     [Aj] = {[oriental]= intermediate, [block]= zero}, 
@@ -355,7 +352,7 @@ double Dp(struct individual agent, struct building house) {
     int number_M=0;
     int number_C=0;
 
-    int i=0;
+    int i=0; 
     while (i< house.nb_neighbors){
         int nearby_building_id =house.neighbors_id[i];
         struct building nearby_building = building_list[nearby_building_id -1 ]; 
@@ -420,7 +417,7 @@ double Dp(struct individual agent, struct building house) {
  double delta= 0.05;
 
  double standard_deviation (double D) {
-    return delta* sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
+    return delta * sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
  }
 
 // double SD= standard_deviation(D);
