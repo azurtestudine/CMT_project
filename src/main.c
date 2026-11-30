@@ -392,28 +392,30 @@ double Dp(struct individual agent, struct building house) {
     return result;
     }
 
-    //Total dissonance (general formula with both Dh and Dp)
-    double alpha_h= 1; //weights; change each run 
+    //Overall dissonance (general formula with both Dh and Dp)
+    double alpha_h= 1; //weights of each factor; change each run 
     double alpha_p= 1; 
 
     double dissonance_total(struct individual agent, struct building house){
         return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
         
     }
-
-    // Probability that an agent A decides to change residence
+    //3.2 Residential choice
+    //3.2.1 Step 1: Marking potential migrants (probability that an agent A decides to change residence)
     double P_0= 0.05; //Component of P(D) that is independent of A's characteristics. Changes between runs
 
     double probability_total (double D) {
         return P_0 + (1- P_0) * D;
     }
-// A METTRE DANS UNE FONCTION de "demenagement"
+// A METTRE DANS UNE FONCTION de "demenagement ou residential choice"
+
     //double D= dissonance_total (agent, house);
     //double P= probability_total(D);
-    //Attractiveness Q(D) of a vacancy 
+    //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
     //double Q= 1- P; 
 
-//Standard deviation of D
+    //3.2.3 Occupying vacant residencies 
+    //Standard deviation of D
  double delta= 0.05;
 
  double standard_deviation (double D) {
