@@ -15,7 +15,7 @@
 #define MAX_Agents 15000 
 #define n_groups 3
 
-//Define ethnicities // NE MARCHE PAS AVEC CHAR
+//Define ethnicities 
 #define Aj 0 //Aj is Jewish agent
 #define Am 1 //Am is muslim Arab
 #define Ac 2 //Ac is christian Arab agent
@@ -28,6 +28,9 @@
 # define high 0.8
 # define very_high 0.95
 
+//Define styles
+#define oriental 0
+#define block 1 
 
 // 0. base code
 struct individual {
@@ -63,7 +66,6 @@ struct area {
 // 1. File reading
 // Function prompted by AI 
 // Building data
-struct individual individual_list[MAX_individual];
 
 struct building building_list[MAX_Build];
 int read_building(struct building * building_list) {
@@ -74,7 +76,7 @@ int read_building(struct building * building_list) {
         return 1;
     }
 
-    // Lire ligne par ligne
+    // read each line
     char buffer[256];
 
     // skip the header line
@@ -82,12 +84,8 @@ int read_building(struct building * building_list) {
         fclose(f);
         return 1;   // empty file
     }
-
-    int n = 0;
+    int n=0;
     while (fgets(buffer, sizeof buffer, f) != NULL) {
-        if (n >= MAX_Build) break;   // protect our fixed-size array
-
-        // strip the trailing newline so it never pollutes the last field
         buffer[strcspn(buffer, "\r\n")] = '\0';
 
         struct building b;
@@ -110,23 +108,53 @@ int read_building(struct building * building_list) {
         building_list[n] = b;
         n ++;
     }
-    // juste pour verifier le nombre de lignes quil y a mais bon 
-    
-    //char line[256];
-    //fgets(line, sizeof line, f);          
+}
 
-    //int id, nature, capacity, region;
-    //int count = 0;
-    //while (fgets(line, sizeof line, f) != NULL) {
-        //if (sscanf(line, "%d,%d,%d,%d", &id, &nature, &capacity, &region) == 4) {
-            //printf("House %d: nature=%d capacity=%d region=%d\n",
-                   //id, nature, capacity, region);
-            //count++;
-        //}
-    //}
+// Neighbors data    
+int read_neighbors(struct building * building_list, int number_buildings){
+    FILE*f =fopen ("../data/Neighborhoods.csv", "r" );
+    
+    if (f==NULL) {
+        perror("Error");
+        return 1;
+    }
+
+    char buffer[256];
+
+    if (fgets(buffer, sizeof buffer, f) == NULL) {
+        fclose(f);
+        return 1;   // empty file
+    }
+
+    while (fgets(buffer, sizeof buffer, f) != NULL) {
+        buffer[strcspn(buffer, "\r\n")] = '\0';
+    
+        //first number: the building we are finding the neighbors of
+        char * token = strtok(buffer, ",");
+        if (token == NULL) {
+            continue;
+        }
+
+        int house_id= atoi(token);
+        int index= house_id-1;
+
+        if (index < 0 || index >= number_buildings) {
+            continue;   //protection to ignore indexes outside our table
+        }
+
+        // next numbers: list of neighbors
+        token = strtok (NULL, ",");
+        while (token != NULL && building_list[index].nb_neighbors < MAX_Build_nghb) {
+            int position = building_list[index].nb_neighbors;
+            int index_neighbors_id= atoi(token);
+            building_list[index].neighbors_id[position]= index_neighbors_id;
+            building_list[index].nb_neighbors += 1;
+            token = strtok(NULL, ",");
+        }
+
+    }
     fclose(f);
-    printf("Loaded %d buildings\n", n);
-    return n;
+    return 0;
 }
 
 // Area data
@@ -138,10 +166,8 @@ int read_area(struct area * area_list) {
         return 1;
     }
 
-    // Lire ligne par ligne
     char buffer[8192];   // rows carry many house ids, they are LONG
 
-    // skip the header line
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
         return 1;   // empty file
@@ -195,6 +221,10 @@ int read_area(struct area * area_list) {
 struct individual agent_list[MAX_Agents];
 int number_agents=0; 
 
+int init_population (struct area * area_list, int number_areas,struct building * building_list, int number_buildings){
+    //TODO
+    return 0;
+}
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
 //./read_csv
@@ -234,7 +264,7 @@ int setup(double distribution[][4],
             double random_n = floor(random() / randomDomaine *n);
             int building_selected = available_buildings[n];
             building_list[building_selected].actual_occupation++; 
-            // id=position in list
+                //building_list[]; // id=position in list A METTRE DANS UNE FONCTION
             
             if (building_list[building_selected].actual_occupation==building_list[building_selected].capacity){
                 removeElement(available_buildings, n ,random_n);
@@ -266,7 +296,7 @@ int setup(double distribution[][4],
 // Main
 int main(void){
     
-    //tests
+    //tests //AJOUTER CEUX DDE DISSONANCE ET METTRE LA PARTIE APRES???
     printf("function read worked ? %d\n\n",read_building(building_list));
     printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
     building_list[0].id, building_list[0].capacity, building_list[0].style);
@@ -293,12 +323,6 @@ int main(void){
 // 3. Model
 // 3.1 Dissonance D
 
-//////// PAS COMPRIS POURQUOI ON PEUT PAS JUSTE METTRE INDIVIDUAL et faut individual agents
-
-//Define styles
-#define oriental 0
-#define block 1 
-
 // Dissonance between an agent and a house
 double dissonance_h [3][2] = {
     [Aj] = {[oriental]= intermediate, [block]= zero}, 
@@ -319,22 +343,22 @@ double dissonance_p[3][3] = {
 
 double Dp(struct individual agent, struct building house) {
 
-//Number of agents of each identities and total
-int number_J= 0;
-int number_M=0;
-int number_C=0;
+    //Number of agents of each identities and total
+    int number_J= 0;
+    int number_M=0;
+    int number_C=0;
 
-int i=0;
-while (i< house.nb_neighbors){
-    int nearby_building_id =house.neighbors_id[i];
-    struct building nearby_building = building_list[nearby_building_id]; //pas sure du nearby
+    int i=0; 
+    while (i< house.nb_neighbors){
+        int nearby_building_id =house.neighbors_id[i];
+        struct building nearby_building = building_list[nearby_building_id -1 ]; 
 
-    int j=0;
-    while (j< nearby_building.actual_occupation){
-        int nearby_resident_id= nearby_building.individual_ids[j];
-        struct individual nearby_resident = agent_list[nearby_resident_id];
+        int j=0;
+        while (j< nearby_building.actual_occupation){
+            int nearby_resident_id= nearby_building.individual_ids[j];
+            struct individual nearby_resident = agent_list[nearby_resident_id];
 
-        if (nearby_resident.ethnicity == Aj) {
+            if (nearby_resident.ethnicity == Aj) {
                 number_J = number_J + 1;
             }
             if (nearby_resident.ethnicity == Am) {
@@ -345,34 +369,51 @@ while (i< house.nb_neighbors){
             }
             j += 1;
 
+        }
+        i+= 1;
     }
-    i+= 1;
-}
 
-int total = number_J + number_M + number_C;
-if (total== 0) {
-    return 0.0;
-}
+    int total = number_J + number_M + number_C;
+    if (total== 0) {
+        return 0.0;
+    }
 
-//Fraction of agents of each ethnicities
-double fraction_J = (double) number_J / total;
-double fraction_M = (double) number_M / total;
-double fraction_C = (double) number_C / total;
+    //Fraction of agents of each ethnicities
+    double fraction_J = (double) number_J / total;
+    double fraction_M = (double) number_M / total;
+    double fraction_C = (double) number_C / total;
 
-// Dp formula result
-double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
-return result;
-}
+    // Dp formula result
+    double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
+    return result;
+    }
 
-//Total dissonance (general formula with both Dh and Dp)
-double alpha_h= 0; //BESOIN D'INITIALISATION MAIS ON DOIT POUVOIR CHANGER
-double alpha_p= 0; 
+    //Total dissonance (general formula with both Dh and Dp)
+    double alpha_h= 1; //weights; change each run 
+    double alpha_p= 1; 
 
-double dissonance_total(struct individual agent, struct building house){
-    return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
-    
-}
+    double dissonance_total(struct individual agent, struct building house){
+        return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
+        
+    }
 
-//double p_0= 0.05;
-//double p= p_0 + (1-p_0)*D;
-//Q=1-p;
+    // Probability that an agent A decides to change residence
+    double P_0= 0.05; //Component of P(D) that is independent of A's characteristics. Changes between runs
+
+    double probability_total (double D) {
+        return P_0 + (1- P_0) * D;
+    }
+// A METTRE DANS UNE FONCTION de "demenagement"
+    //double D= dissonance_total (agent, house);
+    //double P= probability_total(D);
+    //Attractiveness Q(D) of a vacancy 
+    //double Q= 1- P; 
+
+//Standard deviation of D
+ double delta= 0.05;
+
+ double standard_deviation (double D) {
+    return delta * sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
+ }
+
+// double SD= standard_deviation(D);
