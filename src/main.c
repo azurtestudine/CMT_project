@@ -241,54 +241,66 @@ void removeElement(int* arr, int* size, int index) {
 int setup(double distribution[][4],
           struct area *area_list, int n_area,
           struct building *building_list,
-          struct individual *individual_list){
+          struct individual *individual_list)
+{
     srandom(time(NULL));
-    int pop_tot=0;
-    //distribution is a table n x 4 of (stat. area, jew share, arab share, other share)
+    int pop_tot = 0;
+    // distribution is a table n x 4 of (stat. area, jew share, arab share, other share)
 
-    for (int k=0; k<n_area; k++){
-        
-        pop_tot+=area_list[k].population;
+    for (int k = 0; k < n_area; k++) {
+
+        int base = pop_tot;
+        pop_tot += area_list[k].population;
+
         int n = area_list[k].n_houses;
         int available_buildings[n];
-        memcpy(available_buildings[k], area_list, n); 
-        
-        double jew_percent= area_list[k].jew_percent;
-        double arab_percent= area_list[k].arab_percent;
-        double other_percent= 100-jew_percent-arab_percent;
+        memcpy(available_buildings, area_list[k].house_ids, n * sizeof(int));
 
-        for (int i=0; i<area_list[k].population; i++){
-            
-            n=sizeof(available_buildings);
-            double randomDomaine = RAND_MAX + 1.0;
-            double random_n = floor(random() / randomDomaine *n);
-            int building_selected = available_buildings[n];
-            building_list[building_selected].actual_occupation++; 
-                //building_list[]; // id=position in list A METTRE DANS UNE FONCTION
-            
-            if (building_list[building_selected].actual_occupation==building_list[building_selected].capacity){
-                removeElement(available_buildings, n ,random_n);
+        double jew_percent  = area_list[k].jew_percent;
+        double arab_percent = area_list[k].arab_percent;
+        double other_percent = 1.0 - jew_percent - arab_percent;
+
+        int n_jew  = (int)ceil(area_list[k].population * jew_percent);
+        int n_arab = (int)ceil(area_list[k].population * arab_percent);
+
+        for (int i = 0; i < area_list[k].population; i++) {
+
+            if (n == 0) {
+                // every building is full: overflow, count it and stop
+                fprintf(stderr, "Area %d: no housing left for %d/%d people\n",
+                        area_list[k].id_2022, i, area_list[k].population);
+                break;
             }
 
+            double randomDomaine = RAND_MAX + 1.0;
+            int idx = (int)floor(random() / randomDomaine * n);
+            int building_selected = available_buildings[idx];
+
+            struct building *b = &building_list[building_selected];
             struct individual ind;
             memset(&ind, 0, sizeof ind);
-            ind.id = pop_tot +i; //pas sur
-            ind.housing_id = building_selected;
-            building_list[building_selected].individual_ids[building_list[building_selected].actual_occupation]=ind.id;
+            ind.id = base + i;
+            ind.housing_id = b->id;         // the real house id, for the CSV link
 
-            if (i<ceil(area_list[k].population * jew_percent)){
-                ind.ethnicity=Aj;
+            // ethnicity: stacked thresholds, plain else for the last case
+            if (i < n_jew) {
+                ind.ethnicity = Aj;
+            } else if (i < n_jew + n_arab) {
+                ind.ethnicity = Am;
+            } else {
+                ind.ethnicity = Ac;
             }
-            else if (i<ceil(area_list[k].population * (arab_percent+jew_percent))){
-                ind.ethnicity=Am;
+
+            b->individual_ids[b->actual_occupation] = ind.id;
+            b->actual_occupation++;
+
+            if (b->actual_occupation >= b->capacity) {
+                removeElement(available_buildings, &n, idx);
             }
-            else if (i>ceil(area_list[k].population * (arab_percent+jew_percent))){
-                ind.ethnicity=Ac;
-            }
-            individual_list[ind.id]=ind;
+
+            individual_list[ind.id] = ind;
         }
     }
-
     return pop_tot;
 }
 
