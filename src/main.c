@@ -131,7 +131,7 @@ int read_building(struct building * building_list) {
 
 // Area data
 struct area area_list[MAX_Area];
-int read_areas(struct area * area_list) {
+int read_area(struct area * area_list) {
     FILE *f = fopen("../data/yaffo_zones_final.csv", "r");   
     if (f == NULL) {
         perror("Error");
@@ -234,7 +234,7 @@ int setup(double distribution[][4],
             double random_n = floor(random() / randomDomaine *n);
             int building_selected = available_buildings[n];
             building_list[building_selected].actual_occupation++; 
-                building_list[]; // id=position in list
+            // id=position in list
             
             if (building_list[building_selected].actual_occupation==building_list[building_selected].capacity){
                 removeElement(available_buildings, n ,random_n);
@@ -249,16 +249,12 @@ int setup(double distribution[][4],
             if (i<ceil(area_list[k].population * jew_percent)){
                 ind.ethnicity=Aj;
             }
-            
             else if (i<ceil(area_list[k].population * (arab_percent+jew_percent))){
                 ind.ethnicity=Am;
             }
-
             else if (i>ceil(area_list[k].population * (arab_percent+jew_percent))){
-                ind.ethnicity=Am;
+                ind.ethnicity=Ac;
             }
-
-                
             individual_list[ind.id]=ind;
         }
     }
