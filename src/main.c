@@ -261,7 +261,7 @@ int setup(double distribution[][4],
             double random_n = floor(random() / randomDomaine *n);
             int building_selected = available_buildings[n];
             building_list[building_selected].actual_occupation++; 
-                building_list[]; // id=position in list
+                //building_list[]; // id=position in list A METTRE DANS UNE FONCTION
             
             if (building_list[building_selected].actual_occupation==building_list[building_selected].capacity){
                 removeElement(available_buildings, n ,random_n);
@@ -404,6 +404,23 @@ double Dp(struct individual agent, struct building house) {
         
     }
 
-    //double p_0= 0.05;
-    //double p= p_0 + (1-p_0)*D;
-    //Q=1-p;
+    // Probability that an agent A decides to change residence
+    double P_0= 0.05; //Component of P(D) that is independent of A's characteristics. Changes between runs
+
+    double probability_total (double D) {
+        return P_0 + (1- P_0) * D;
+    }
+// A METTRE DANS UNE FONCTION de "demenagement"
+    //double D= dissonance_total (agent, house);
+    //double P= probability_total(D);
+    //Attractiveness Q(D) of a vacancy 
+    //double Q= 1- P; 
+
+//Standard deviation of D
+ double delta= 0.05;
+
+ double standard_deviation (double D) {
+    return delta* sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
+ }
+
+// double SD= standard_deviation(D);
