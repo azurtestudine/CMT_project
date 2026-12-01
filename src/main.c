@@ -36,7 +36,7 @@
 struct individual {
     int id;
     int housing_id;
-    int dissonance;
+    double dissonance;
     int ethnicity; // 1 jew, 2 arab, 3 other
 };
 
@@ -73,7 +73,7 @@ int read_building(struct building * building_list) {
     
     if (f==NULL) {
         perror("Error");
-        return 1;
+        return -1;
     }
 
     // read each line
@@ -82,7 +82,7 @@ int read_building(struct building * building_list) {
     // skip the header line
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
-        return 1;   // empty file
+        return -1;   // empty file
     }
     int n=0;
     while (fgets(buffer, sizeof buffer, f) != NULL) {
@@ -108,6 +108,9 @@ int read_building(struct building * building_list) {
         building_list[n] = b;
         n ++;
     }
+
+    fclose(f);
+    return n; //number of buildings read
 }
 
 // Neighbors data    
@@ -163,14 +166,14 @@ int read_area(struct area * area_list) {
     FILE *f = fopen("../data/yaffo_zones_final.csv", "r");   
     if (f == NULL) {
         perror("Error");
-        return 1;
+        return -1;
     }
 
     char buffer[8192];   // rows carry many house ids, they are LONG
 
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
-        return 1;   // empty file
+        return -1;   // empty file
     }
 
     int n = 0;
@@ -193,7 +196,7 @@ int read_area(struct area * area_list) {
         token = strtok(NULL, ",");
         a.population = atoi(token);
 
-        // skip the 19 fixed columns between pop and house_id
+        // skip the 19 fixed columns between pop and house_id //CLAUDE DIS FAUT PAS SAUTER LES 19 COLONNES CAR % JAMAIS LUS
         // (jew_min ... in_model)
         for (int k = 0; k < 19; k++) {
             token = strtok(NULL, ",");
@@ -304,34 +307,6 @@ int setup(double distribution[][4],
     return pop_tot;
 }
 
-
-// Main
-int main(void){
-    
-    //tests //AJOUTER CEUX DDE DISSONANCE ET METTRE LA PARTIE APRES???
-    printf("function read worked ? %d\n\n",read_building(building_list));
-    printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
-    building_list[0].id, building_list[0].capacity, building_list[0].style);
-    printf("181. \n id: %d \n capacity: %d \n style: %f \n\n",
-    building_list[180].id, building_list[180].capacity, building_list[180].style);
-
-    printf("function read worked ? %d\n\n",read_areas(area_list));
-    printf("1. \n id_2022: %d \n pop: %d \n building: \n\n",
-        area_list[0].id_2022, area_list[0].population);
-    printf("building: %d \n\n", area_list[0].house_ids[30]);
-
-    printf("5. \n id_2022: %d \n pop: %d \n building ids: \n\n",
-        area_list[4].id_2022, area_list[4].population);
-    int i=0;
-    //while (area_list[4].house_ids[i]!= 0){
-        //printf("building: %d \n\n", area_list[4].house_ids[i]);
-        //i++;
-    //}
-
-
-    return 0;
-}
-
 // 3. Model
 // 3.1 Dissonance D
 
@@ -415,19 +390,94 @@ double Dp(struct individual agent, struct building house) {
     double probability_total (double D) {
         return P_0 + (1- P_0) * D;
     }
-// A METTRE DANS UNE FONCTION de "demenagement ou residential choice"
-
-    //double D= dissonance_total (agent, house);
-    //double P= probability_total(D);
-    //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
-    //double Q= 1- P; 
-
-    //3.2.3 Occupying vacant residencies 
     //Standard deviation of D
- double delta= 0.05;
-
+    double delta= 0.05;
+    //3.2.3 Occupying vacant residencies 
  double standard_deviation (double D) {
     return delta * sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
  }
 
 // double SD= standard_deviation(D);
+
+// Residential choice of an agent (in migration, out migration)
+int residential_choice(struct individual agent, struct building house, struct area neighborhood) {
+
+    double D= dissonance_total (agent, house);
+    double P= probability_total(D);
+    //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
+    double Q= 1- P; 
+}
+
+// Main
+int main(void){
+    
+    //tests //AJOUTER CEUX DDE DISSONANCE ET METTRE LA PARTIE APRES???
+    printf("function read worked ? %d\n\n",read_building(building_list)); 
+    printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
+    building_list[0].id, building_list[0].capacity, building_list[0].style);
+    printf("181. \n id: %d \n capacity: %d \n style: %f \n\n",
+    building_list[180].id, building_list[180].capacity, building_list[180].style);
+
+    printf("function read worked ? %d\n\n",read_area(area_list));
+    printf("1. \n id_2022: %d \n pop: %d \n building: \n\n",
+        area_list[0].id_2022, area_list[0].population);
+    printf("building: %d \n\n", area_list[0].house_ids[30]);
+
+    printf("5. \n id_2022: %d \n pop: %d \n building ids: \n\n",
+        area_list[4].id_2022, area_list[4].population);
+    int i=0;
+    //while (area_list[4].house_ids[i]!= 0){
+        //printf("building: %d \n\n", area_list[4].house_ids[i]);
+        //i++;
+    //}
+
+
+    return 0;
+}
+
+// Main DEUXIEME VERSION CLAUDE CORRECTION
+int main(void){
+
+    // 1. Buildings
+    int number_buildings = read_building(building_list);
+    printf("number of buildings: %d\n\n", number_buildings);   // expected: 1443
+
+    printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
+        building_list[0].id, building_list[0].capacity, building_list[0].style);
+    printf("181. \n id: %d \n capacity: %d \n style: %f \n\n",
+        building_list[180].id, building_list[180].capacity, building_list[180].style);
+
+    // 2. Areas
+    int number_areas = read_area(area_list);
+    printf("number of areas: %d\n\n", number_areas);           // expected: 18
+
+    printf("1. \n id_2022: %d \n pop: %d \n building: \n\n",
+        area_list[0].id_2022, area_list[0].population);
+    printf("building: %d \n\n", area_list[0].house_ids[30]);
+
+    printf("5. \n id_2022: %d \n pop: %d \n building ids: \n\n",
+        area_list[4].id_2022, area_list[4].population);
+
+    // 3. Neighbors
+    read_neighbors(building_list, number_buildings);
+
+    int neighbors_building_2 = building_list[1].nb_neighbors;       //test to see if neighbors_building works
+    printf("building 2: %d neighbors\n\n", neighbors_building_2);   // expected: 3
+
+    // 4. Population
+    number_agents = setup(NULL, area_list, number_areas, building_list, agent_list);
+    printf("number of agents: %d\n\n", number_agents);
+
+    // 5. Dissonance test on the first agent
+    struct individual first_agent = agent_list[0];
+    int house_index = first_agent.housing_id - 1;
+    struct building first_house = building_list[house_index];
+
+    double D = dissonance_total(first_agent, first_house);
+    printf("agent 0: ethnicity %d, house %d, D = %f\n\n",
+        first_agent.ethnicity, first_agent.housing_id, D);       // expected: between 0 and 1
+
+    return 0;
+}
+
+
