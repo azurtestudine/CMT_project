@@ -229,8 +229,8 @@ int init_population (struct area * area_list, int number_areas,struct building *
 //gcc read_csv.c -o read_csv
 //./read_csv
 
-// 2. setup
-// table
+// 2. Setup
+// Table and Population Initialisation
 
 void removeElement(int* arr, int* size, int index) {
     if (index < 0 || index >= *size) return;
