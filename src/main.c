@@ -500,6 +500,30 @@ void add_agent(struct household agent, int new_index) {
 
 // double SD= standard_deviation(D);
 
+Big function migration (all lists)
+1. Potential migrants
+ a. according to P(D), decide to migrate or nexttoward
+ b. if does, add agent to M (set of all migrating agents)
+
+2. Creating set of available buildings
+ a. set of all houses w/ availabilities H
+ b. for a in M,
+   i. select randomly 10 Hi in H
+   ii. put it in his special set
+   iii. rank them by most attractive
+
+3. Attribution of available buildings
+  for a in m
+  a. check if Hi is free
+  b. try to occupate Hi
+  c. if succeed
+    i. remove a from M
+    ii. set a new dwelling in duilding & a.ID
+    iii. update H if Hi is full
+
+4. Treating leftovers a in M
+  a. try to leave with proba 1-la
+  
 
 // Main DEUXIEME VERSION
 int main(void){
