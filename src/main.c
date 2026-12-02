@@ -244,16 +244,66 @@ void removeElement(int* arr, int* size, int index) {
     (*size)--;
 }
 
-int setup(double distribution[4],
-          struct area *area_list, int n_area,
+int read_distribution(const char *filename, double *dist) {
+    FILE *f = fopen(filename, "r");
+    if (f == NULL) {
+        perror("Error");
+        return -1;
+    }
+
+    char buffer[1024];
+
+    // skip header line
+    if (fgets(buffer, sizeof buffer, f) == NULL) {
+        fclose(f);
+        return -1;   // empty file
+    }
+
+    int n = 0;
+    while (fgets(buffer, sizeof buffer, f) != NULL) {
+        if (n >= MAX_Area) break;
+
+        buffer[strcspn(buffer, "\r\n")] = '\0';
+
+        char *token = strtok(buffer, ",");
+        // skip blank/garbage rows (e.g. your "…,,,," line)
+        if (token == NULL || *token == '\0') continue;
+
+        dist[5*n + 0] = (double)atoi(token);   // zone id, stored as double
+
+        token = strtok(NULL, ",");
+        dist[5*n + 1] = atof(token);           // jew
+        token = strtok(NULL, ",");
+        dist[5*n + 2] = atof(token);           // muslim
+        token = strtok(NULL, ",");
+        dist[5*n + 3] = atof(token);           // christ
+        token = strtok(NULL, ",");
+        dist[5*n + 4] = atof(token);           // other
+
+        n++;
+    }
+
+    fclose(f);
+    printf("Loaded %d distribution rows\n", n);
+    return n;
+}
+
+int setup(double distribution[5*MAX_Area],
+          struct area *area_list, 
+          int n_area,
           struct building *building_list,
           struct household *household_list)
 {
     srandom(time(NULL));
     int pop_tot = 0;
-    // distribution is a table n x 4 of (stat. area, jew share, muslim share, christans & others share)
+    // distribution is a table n x 5 of (stat. area, jew share, muslim share, christans & others share), where n is the number of areas
 
     for (int k = 0; k < n_area; k++) {
+
+        if (distribution[5*k]!=area_list[k].id_2022){
+            printf("missaligned distribution at id %d of .csv file\n", distribution[5*k]);
+            return 1;
+        }
 
         int base = pop_tot;
         pop_tot += area_list[k].population;
@@ -262,9 +312,9 @@ int setup(double distribution[4],
         int available_buildings[n];
         memcpy(available_buildings, area_list[k].house_ids, n * sizeof(int));
 
-        double jew_percent  = area_list[k].jew_percent;
-        double muslim_percent = area_list[k].muslim_percent;
-        double christian_percent = 1.0 - jew_percent - muslim_percent;
+        double jew_percent = distribution[5*k+1] + distribution[5*k+4];
+        double muslim_percent = distribution[5*k+2];
+        double christian_percent = distribution[5*k+3];
 
         int n_jew  = (int)ceil(area_list[k].population * jew_percent);
         int n_muslim = (int)ceil(area_list[k].population * muslim_percent);
