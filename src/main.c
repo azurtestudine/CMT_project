@@ -243,7 +243,11 @@ void removeElement(int* arr, int* size, int index) {
     memmove(&arr[index], &arr[index + 1], (*size - index - 1) * sizeof(int));
     (*size)--;
 }
-
+void addElement(int* arr, int* size, int max_size, int value) {
+    if (*size>= max_size) return;
+    arr[*size] = value;
+    (*size)++;
+}
 int setup(double distribution[4],
           struct area *area_list, int n_area,
           struct building *building_list,
@@ -387,13 +391,53 @@ double dissonance_total(struct household agent, struct building house){
     return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
 }
     
-//3.2 Residential choice
+//3.2 Residential choiceof an agent (in migration, out migration)
 //3.2.1 Step 1: Marking potential migrants (probability that an agent A decides to change residence)
  //Component of P(D) that is independent of A's characteristics. Changes between runs
 
+int residential_choice(struct household agent, struct building house, struct area neighborhood) {
+
+    double D= dissonance_total (agent, house);
+    double P= probability_total(D);
+    //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
+    double Q= 1- P; 
+}
 double probability_total (double D) {
         return P0 + (1- P0) * D;
     }
+
+// Remove an agent (household) from its current building
+void remove_agent(struct household agent, int index) {
+
+    int i = 0;
+    while (i < building_list[index].actual_occupation) {
+
+        if (building_list[index].household_ids[i] == agent.id) {
+            removeElement(building_list[index].household_ids,
+                          &building_list[index].actual_occupation, i);
+            break;   // agent found and removed: stop searching
+        }
+
+        i = i + 1;
+    }
+}
+
+void add_agent(struct household agent, int new_index) {
+    addElement(building_list[new_index].household_ids, 
+            &building_list[new_index].actual_occupation, building_list[new_index].capacity, agent.id );
+
+
+
+    }
+
+    //residential choice
+    double randomDomaine = 10;
+    double removal= random()/randomDomaine;
+
+    if (removal < P) {
+    }
+
+
     //Standard deviation of D
     //3.2.3 Occupying vacant residencies 
  double standard_deviation (double D) {
@@ -402,14 +446,6 @@ double probability_total (double D) {
 
 // double SD= standard_deviation(D);
 
-// Residential choice of an agent (in migration, out migration)
-int residential_choice(struct household agent, struct building house, struct area neighborhood) {
-
-    double D= dissonance_total (agent, house);
-    double P= probability_total(D);
-    //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
-    double Q= 1- P; 
-}
 
 // Main DEUXIEME VERSION
 int main(void){
