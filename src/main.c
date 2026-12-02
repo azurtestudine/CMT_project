@@ -6,13 +6,12 @@
 #include <string.h>
 
 //Model limits
-#define MAX_individual 100000
 #define MAX_Build 2000
 #define MAX_Area 100
-#define MAX_Build_ind 150  //our max is 138
+#define MAX_Build_hshld 150  //our max is 138
 #define MAX_Build_nghb 10
 #define MAX_Area_build 200  //our max is 177
-#define MAX_Agents 15000 
+#define MAX_Agents 15000  // our is 14600
 #define n_groups 3
 
 //Define ethnicities 
@@ -32,12 +31,16 @@
 #define oriental 0
 #define block 1 
 
+//Model constants
+#define P0 0.05
+#define delta 0.05
+
 // 0. base code
-struct individual {
+struct household {
     int id;
     int housing_id;
     double dissonance;
-    int ethnicity; // 1 jew, 2 arab, 3 other
+    int ethnicity; // 1 jew, 2 arab muslims, 3 arab christian
 };
 
 struct building {
@@ -49,7 +52,7 @@ struct building {
     int capacity;
     int actual_occupation; 
     double style;
-    int individual_ids[MAX_Build_ind]; 
+    int household_ids[MAX_Build_hshld]; 
 }; 
 
 struct area {
@@ -57,8 +60,8 @@ struct area {
     int id_1995;
     int population;
     double jew_percent;
-    double arab_percent;
-    double other_percent;
+    double muslim_percent;
+    double christian_percent;
     int house_ids[MAX_Area_build];
     int n_houses; 
 };
@@ -221,7 +224,7 @@ int read_area(struct area * area_list) {
 }
 
 //Agent data
-struct individual agent_list[MAX_Agents];
+struct household agent_list[MAX_Agents];
 int number_agents=0; 
 
 int init_population (struct area * area_list, int number_areas,struct building * building_list, int number_buildings){
@@ -241,14 +244,14 @@ void removeElement(int* arr, int* size, int index) {
     (*size)--;
 }
 
-int setup(double distribution[][4],
+int setup(double distribution[4],
           struct area *area_list, int n_area,
           struct building *building_list,
-          struct individual *individual_list)
+          struct household *household_list)
 {
     srandom(time(NULL));
     int pop_tot = 0;
-    // distribution is a table n x 4 of (stat. area, jew share, arab share, other share)
+    // distribution is a table n x 4 of (stat. area, jew share, muslim share, christans & others share)
 
     for (int k = 0; k < n_area; k++) {
 
@@ -260,11 +263,11 @@ int setup(double distribution[][4],
         memcpy(available_buildings, area_list[k].house_ids, n * sizeof(int));
 
         double jew_percent  = area_list[k].jew_percent;
-        double arab_percent = area_list[k].arab_percent;
-        double other_percent = 1.0 - jew_percent - arab_percent;
+        double muslim_percent = area_list[k].muslim_percent;
+        double christian_percent = 1.0 - jew_percent - muslim_percent;
 
         int n_jew  = (int)ceil(area_list[k].population * jew_percent);
-        int n_arab = (int)ceil(area_list[k].population * arab_percent);
+        int n_muslim = (int)ceil(area_list[k].population * muslim_percent);
 
         for (int i = 0; i < area_list[k].population; i++) {
 
@@ -280,28 +283,28 @@ int setup(double distribution[][4],
             int building_selected = available_buildings[idx];
 
             struct building *b = &building_list[building_selected];
-            struct individual ind;
-            memset(&ind, 0, sizeof ind);
-            ind.id = base + i;
-            ind.housing_id = b->id;         // the real house id, for the CSV link
+            struct household hshld;
+            memset(&hshld, 0, sizeof hshld);
+            hshld.id = base + i;
+            hshld.housing_id = b->id;         // the real house id, for the CSV link
 
             // ethnicity: stacked thresholds, plain else for the last case
             if (i < n_jew) {
-                ind.ethnicity = Aj;
-            } else if (i < n_jew + n_arab) {
-                ind.ethnicity = Am;
+                hshld.ethnicity = Aj;
+            } else if (i < n_jew + n_muslim) {
+                hshld.ethnicity = Am;
             } else {
-                ind.ethnicity = Ac;
+                hshld.ethnicity = Ac;
             }
 
-            b->individual_ids[b->actual_occupation] = ind.id;
+            b->household_ids[b->actual_occupation] = hshld.id;
             b->actual_occupation++;
 
             if (b->actual_occupation >= b->capacity) {
                 removeElement(available_buildings, &n, idx);
             }
 
-            individual_list[ind.id] = ind;
+            household_list[hshld.id] = hshld;
         }
     }
     return pop_tot;
@@ -317,7 +320,7 @@ double dissonance_h [3][2] = {
     [Ac]= {[oriental]= zero, [block]= high} 
 };
 
-double Dh(struct individual agent, struct building b) {
+double Dh(struct household agent, struct building b) {
     double result= dissonance_h[agent.ethnicity][oriental]*(1-b.style)+ dissonance_h[agent.ethnicity][block] * b.style;
     return result;
 }
@@ -328,7 +331,7 @@ double dissonance_p[3][3] = {
     [Ac] = {[Aj] = intermediate, [Am] = low,       [Ac] = zero}
 };
 
-double Dp(struct individual agent, struct building house) {
+double Dp(struct household agent, struct building house) {
 
     //Number of agents of each identities and total
     int number_J= 0;
@@ -342,8 +345,8 @@ double Dp(struct individual agent, struct building house) {
 
         int j=0;
         while (j< nearby_building.actual_occupation){
-            int nearby_resident_id= nearby_building.individual_ids[j];
-            struct individual nearby_resident = agent_list[nearby_resident_id];
+            int nearby_resident_id= nearby_building.household_ids[j];
+            struct household nearby_resident = agent_list[nearby_resident_id];
 
             if (nearby_resident.ethnicity == Aj) {
                 number_J = number_J + 1;
@@ -373,25 +376,25 @@ double Dp(struct individual agent, struct building house) {
     // Dp formula result
     double result= dissonance_p[agent.ethnicity][Aj]*fraction_J + dissonance_p[agent.ethnicity][Am]*fraction_M + dissonance_p[agent.ethnicity][Ac]*fraction_C;
     return result;
-    }
+}
 
-    //Overall dissonance (general formula with both Dh and Dp)
-    double alpha_h= 1; //weights of each factor; change each run 
-    double alpha_p= 1; 
 
-    double dissonance_total(struct individual agent, struct building house){
-        return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
-        
-    }
-    //3.2 Residential choice
-    //3.2.1 Step 1: Marking potential migrants (probability that an agent A decides to change residence)
-    double P_0= 0.05; //Component of P(D) that is independent of A's characteristics. Changes between runs
+//Overall dissonance (general formula with both Dh and Dp)
+double alpha_h= 1; //weights of each factor; change each run 
+double alpha_p= 1; 
 
-    double probability_total (double D) {
-        return P_0 + (1- P_0) * D;
+double dissonance_total(struct household agent, struct building house){
+    return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
+}
+    
+//3.2 Residential choice
+//3.2.1 Step 1: Marking potential migrants (probability that an agent A decides to change residence)
+ //Component of P(D) that is independent of A's characteristics. Changes between runs
+
+double probability_total (double D) {
+        return P0 + (1- P0) * D;
     }
     //Standard deviation of D
-    double delta= 0.05;
     //3.2.3 Occupying vacant residencies 
  double standard_deviation (double D) {
     return delta * sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
@@ -400,7 +403,7 @@ double Dp(struct individual agent, struct building house) {
 // double SD= standard_deviation(D);
 
 // Residential choice of an agent (in migration, out migration)
-int residential_choice(struct individual agent, struct building house, struct area neighborhood) {
+int residential_choice(struct household agent, struct building house, struct area neighborhood) {
 
     double D= dissonance_total (agent, house);
     double P= probability_total(D);
@@ -408,34 +411,7 @@ int residential_choice(struct individual agent, struct building house, struct ar
     double Q= 1- P; 
 }
 
-// Main
-int main(void){
-    
-    //tests //AJOUTER CEUX DDE DISSONANCE ET METTRE LA PARTIE APRES???
-    printf("function read worked ? %d\n\n",read_building(building_list)); 
-    printf("1. \n id: %d \n capacity: %d \n style: %f \n\n",
-    building_list[0].id, building_list[0].capacity, building_list[0].style);
-    printf("181. \n id: %d \n capacity: %d \n style: %f \n\n",
-    building_list[180].id, building_list[180].capacity, building_list[180].style);
-
-    printf("function read worked ? %d\n\n",read_area(area_list));
-    printf("1. \n id_2022: %d \n pop: %d \n building: \n\n",
-        area_list[0].id_2022, area_list[0].population);
-    printf("building: %d \n\n", area_list[0].house_ids[30]);
-
-    printf("5. \n id_2022: %d \n pop: %d \n building ids: \n\n",
-        area_list[4].id_2022, area_list[4].population);
-    int i=0;
-    //while (area_list[4].house_ids[i]!= 0){
-        //printf("building: %d \n\n", area_list[4].house_ids[i]);
-        //i++;
-    //}
-
-
-    return 0;
-}
-
-// Main DEUXIEME VERSION CLAUDE CORRECTION
+// Main DEUXIEME VERSION
 int main(void){
 
     // 1. Buildings
@@ -458,7 +434,8 @@ int main(void){
     printf("5. \n id_2022: %d \n pop: %d \n building ids: \n\n",
         area_list[4].id_2022, area_list[4].population);
 
-    // 3. Neighbors
+    
+    // 3. Neighbors structured by AI
     read_neighbors(building_list, number_buildings);
 
     int neighbors_building_2 = building_list[1].nb_neighbors;       //test to see if neighbors_building works
@@ -469,7 +446,7 @@ int main(void){
     printf("number of agents: %d\n\n", number_agents);
 
     // 5. Dissonance test on the first agent
-    struct individual first_agent = agent_list[0];
+    struct household first_agent = agent_list[0];
     int house_index = first_agent.housing_id - 1;
     struct building first_house = building_list[house_index];
 
