@@ -472,13 +472,17 @@ void remove_agent(struct household agent, int index) {
     }
 }
 
+//Add an agent into its new building
 void add_agent(struct household agent, int new_index) {
+
     addElement(building_list[new_index].household_ids, 
             &building_list[new_index].actual_occupation, building_list[new_index].capacity, agent.id );
 
+    int new_house_id = building_list[new_index].id;
+    agent_list[agent.id].housing_id = new_house_id;
+    
+}
 
-
-    }
 
     //residential choice
     double randomDomaine = 10;
