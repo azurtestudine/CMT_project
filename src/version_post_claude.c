@@ -48,7 +48,7 @@
 #define N_in_migrants 300    // potential in-migrants per year (ratios are Arabs:Jews = 1:2, Christians:Muslims = 1:2)
 #define N_steps 40           // number of iterations (years)
 
-// 0. base code
+// 0. Base code
 struct household {
     int id;
     int housing_id;
@@ -81,8 +81,8 @@ struct area {
 
 // 1. File reading
 // Function prompted by AI 
-// Building data
 
+// Building data
 struct building building_list[MAX_Build];
 int read_building(struct building * building_list) {
     FILE*f =fopen ("../data/BasicBuildingsShp_attributs.csv", "r" );
@@ -546,9 +546,6 @@ void add_agent(struct household agent, int new_index) {
     //double removal= random()/randomDomaine;
 
     //if (removal < P) {}
-
-
-
 // double SD= standard_deviation(D);
 
 int M[MAX_Agents];
@@ -823,7 +820,7 @@ void write_results(struct area * area_list, int number_areas, const char *filena
 }
 
 
-// Main 
+// Main- Tests, Run and Result files
 int main(void){
 
     // 1. Buildings
