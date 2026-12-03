@@ -588,7 +588,7 @@ int number_candidates[MAX_Agents];
 
 int moved[MAX_Agents];                          // 1 if the migrant has moved, 0 otherwise
 int order[MAX_Agents];                          // random order of the migrants
-int number_left = 0;                            // agents who left the city during this step
+int left_city = 0;                            // agents who left the city during this step
 
 // Fill order with 0, 1, ..., n-1 and shuffle it (Fisher-Yates)
 void shuffle_order(int n) {
@@ -744,7 +744,7 @@ int migration(int number_buildings) {
 
     // Out-migration: residents who failed to resettle leave the city with probability L_A, otherwise stay
     // (in-migrants who failed to find a residence leave the city forever)
-    number_left = 0;
+    left_city = 0;
     m = 0;
     while (m < migrant_count) {
         struct household agent = agent_list[M[m]];
@@ -758,7 +758,7 @@ int migration(int number_buildings) {
             if (random_uniform() < L) {
                 remove_agent(agent, agent.housing_id - 1);
                 agent_list[agent.id].housing_id = 0;   // 0 = has left the city
-                number_left = number_left + 1;
+                left_city ++;
             }
         }
         m = m + 1;
@@ -877,7 +877,7 @@ int main(void){
     while (t < N_steps) {
         int moves = migration(number_buildings);
         printf("step %d: %d migrants, %d moves, %d left the city\n",
-            t, migrant_count, moves, number_left);
+            t, migrant_count, moves, left_city);
         t = t + 1;
     }
 
