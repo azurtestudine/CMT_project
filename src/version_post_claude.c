@@ -855,7 +855,7 @@ int main(void){
 
     // 4. Population
     double distribution[5* MAX_Area];
-    read_distribution("../data/distribution_test.csv", distribution);
+    read_distribution("../data/distribution.csv", distribution);
 
     number_agents = setup(distribution, area_list, number_areas, building_list, agent_list);
     printf("number of agents: %d\n\n", number_agents);
