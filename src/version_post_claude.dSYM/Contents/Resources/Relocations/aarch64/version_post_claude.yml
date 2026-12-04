@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/elenafugazza/Documents/GitHub/CMT_project/src/version_post_claude'
+relocations:     []
+...

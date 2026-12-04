@@ -40,7 +40,7 @@ struct household {
     int id;
     int housing_id;
     double dissonance;
-    int ethnicity; // 1 jew, 2 arab muslims, 3 arab christian
+    int ethnicity; // 0 jew, 1 arab muslims, 2 arab christian
 };
 
 struct building {
@@ -199,7 +199,7 @@ int read_area(struct area * area_list) {
         token = strtok(NULL, ",");
         a.population = atoi(token);
 
-        // skip the 19 fixed columns between pop and house_id //CLAUDE DIS FAUT PAS SAUTER LES 19 COLONNES CAR % JAMAIS LUS
+        // skip the 19 fixed columns between pop and house_id 
         // (jew_min ... in_model)
         for (int k = 0; k < 19; k++) {
             token = strtok(NULL, ",");
@@ -227,10 +227,6 @@ int read_area(struct area * area_list) {
 struct household agent_list[MAX_Agents];
 int number_agents=0; 
 
-int init_population (struct area * area_list, int number_areas,struct building * building_list, int number_buildings){
-    //TODO
-    return 0;
-}
 // à mettre dans le terminal 
 //gcc read_csv.c -o read_csv
 //./read_csv
@@ -299,18 +295,15 @@ int setup(double distribution[5*MAX_Area],
           struct household *household_list)
 {
     srandom(time(NULL));
-    int pop_tot = 0;
+    int household_count = 0;
     // distribution is a table n x 5 of (stat. area, jew share, muslim share, christans & others share), where n is the number of areas
 
     for (int k = 0; k < n_area; k++) {
 
         if (distribution[5*k]!=area_list[k].id_2022){
-            printf("missaligned distribution at id %d of .csv file\n", distribution[5*k]);
-            return 1;
+            printf("missaligned distribution at id %f of .csv file\n", distribution[5*k]);
+            return -1;
         }
-
-        int base = pop_tot;
-        pop_tot += area_list[k].population;
 
         int n = area_list[k].n_houses;
         int available_buildings[n];
@@ -336,10 +329,10 @@ int setup(double distribution[5*MAX_Area],
             int idx = (int)floor(random() / randomDomaine * n);
             int building_selected = available_buildings[idx];
 
-            struct building *b = &building_list[building_selected];
+            struct building *b = &building_list[building_selected -1];
             struct household hshld;
             memset(&hshld, 0, sizeof hshld);
-            hshld.id = base + i;
+            household_count ++;
             hshld.housing_id = b->id;         // the real house id, for the CSV link
 
             // ethnicity: stacked thresholds, plain else for the last case
@@ -359,9 +352,11 @@ int setup(double distribution[5*MAX_Area],
             }
 
             household_list[hshld.id] = hshld;
+            household_count++;
+
         }
     }
-    return pop_tot;
+    return household_count;
 }
 
 // 3. Model
@@ -441,21 +436,22 @@ double dissonance_total(struct household agent, struct building house){
     return 1 - (1- alpha_h * Dh(agent, house))*(1- alpha_p * Dp(agent, house)); 
 }
     
-//3.2 Residential choiceof an agent (in migration, out migration)
+//3.2 Residential choice of an agent (in migration, out migration)
+
+double probability_total (double D) {
+        return P0 + (1- P0) * D;
+    }
 //3.2.1 Step 1: Marking potential migrants (probability that an agent A decides to change residence)
  //Component of P(D) that is independent of A's characteristics. Changes between runs
 
-int residential_choice(struct household agent, struct building house, struct area neighborhood) {
+/*int residential_choice(struct household agent, struct building house, struct area neighborhood) {
 
     double D= dissonance_total (agent, house);
     double P= probability_total(D);
     //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
     double Q= 1- P; 
 }
-double probability_total (double D) {
-        return P0 + (1- P0) * D;
-    }
-
+*/
 // Remove an agent (household) from its current building
 void remove_agent(struct household agent, int index) {
 
@@ -485,11 +481,10 @@ void add_agent(struct household agent, int new_index) {
 
 
     //residential choice
-    double randomDomaine = 10;
-    double removal= random()/randomDomaine;
+    //double randomDomaine = 10;
+    //double removal= random()/randomDomaine;
 
-    if (removal < P) {
-    }
+    //if (removal < P) {}
 
 
     //Standard deviation of D
@@ -500,6 +495,12 @@ void add_agent(struct household agent, int new_index) {
 
 // double SD= standard_deviation(D);
 
+int M[MAX_Agents];
+int migrant_count=0;
+int H[MAX_Build];
+int free_building_count=0;
+
+/*
 Big function migration (all lists)
 1. Potential migrants
  a. according to P(D), decide to migrate or nexttoward
@@ -523,9 +524,9 @@ Big function migration (all lists)
 
 4. Treating leftovers a in M
   a. try to leave with proba 1-la
-  
+*/
 
-// Main DEUXIEME VERSION
+// Main 
 int main(void){
 
     // 1. Buildings
@@ -556,7 +557,10 @@ int main(void){
     printf("building 2: %d neighbors\n\n", neighbors_building_2);   // expected: 3
 
     // 4. Population
-    number_agents = setup(NULL, area_list, number_areas, building_list, agent_list);
+    double distribution[5* MAX_Area];
+    read_distribution("../data/distribution.csv", distribution);
+
+    number_agents = setup(distribution, area_list, number_areas, building_list, agent_list);
     printf("number of agents: %d\n\n", number_agents);
 
     // 5. Dissonance test on the first agent
