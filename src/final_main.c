@@ -426,8 +426,8 @@ double random_dissonance(double mean) {
 // Dissonance between an agent and a house
 double dissonance_h [3][2] = {
     [Aj] = {[oriental]= intermediate, [block]= zero}, 
-    [Am]= {[oriental]= zero, [block]= high}, 
-    [Ac]= {[oriental]= zero, [block]= high} 
+    [Am]= {[oriental]= zero, [block]= low}, 
+    [Ac]= {[oriental]= zero, [block]= low} 
 };
 
 double Dh(struct household agent, struct building b) {
@@ -437,8 +437,8 @@ double Dh(struct household agent, struct building b) {
 // Dissonance between householder and neighbors
 double dissonance_p[3][3] = {
     [Aj] = {[Aj] = zero,         [Am] = very_high, [Ac] = high}, //every line is an agent, and each column is a neighbor
-    [Am] = {[Aj] = high,         [Am] = zero,      [Ac] = very_low},
-    [Ac] = {[Aj] = intermediate, [Am] = low,       [Ac] = zero}
+    [Am] = {[Aj] = low,         [Am] = zero,      [Ac] = very_low},
+    [Ac] = {[Aj] = very_low, [Am] = low,       [Ac] = zero}
 };
 
 double Dp(struct household agent, struct building house) {
@@ -819,8 +819,20 @@ void write_results(struct area * area_list, int number_areas, const char *filena
     fclose(f);
 }
 
-
 // Main- Tests, Run and Result files
+void next_results_path(char *results_path, int size) {
+    int run = 1;
+    while (1) {
+        snprintf(results_path, size, "../results/results_distribution_%d.csv", run);
+        FILE *f = fopen(results_path, "r");   // does this file already exist?
+        if (f == NULL) {
+            return;   // no: this name is free, we keep it
+        }
+        fclose(f);    // yes: try the next number
+        run = run + 1;
+    }
+}
+
 int main(void){
 
     // 1. Buildings
@@ -879,7 +891,9 @@ int main(void){
     }
 
     // 7. Results
-    write_results(area_list, number_areas, "../data/results.csv");
-
+   char results_path[200];
+    next_results_path(results_path, sizeof results_path);
+    write_results(area_list, number_areas, results_path);
+    printf("results written in %s\n", results_path);
     return 0;
 }
