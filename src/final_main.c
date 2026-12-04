@@ -913,21 +913,27 @@ int main(void){
         first_agent.ethnicity, first_agent.housing_id, D);       // expected: between 0 and 1
 
     // 6. Simulation
+    FILE *share_file = fopen("../results/arab_share.csv", "a");
+    if (share_file == NULL) {
+        perror("Error");
+        return -1;
+    }
+    if (ftell(share_file) == 0) {   // the file is empty: first run, so we write the header
+        fprintf(share_file, "iteration,arab_share\n");
+    }
+    fprintf(share_file, "%d,%f\n", 0, calculate_arab_share());   // initial state, before any migration
+
     int t = 0;
     while (t < N_steps) {
         int moves = migration(number_buildings);
         printf("step %d: %d migrants, %d moves, %d left the city\n",
             t, migrant_count, moves, left_city);
+
+        fprintf(share_file, "%d,%f\n", t + 1, calculate_arab_share());   // arab share after this year
+
         t = t + 1;
     }
-
-    FILE *share_file = fopen("../results/arab_share.csv", "w");
-    if (share_file == NULL) {
-        perror("Error");
-        return -1;
-    }
-    fprintf(share_file, "iteration,arab_share\n");
-    fprintf(share_file, "%d,%f\n", 0, calculate_arab_share());
+    fclose(share_file);
 
     // 7. Results
    char results_path[200];
