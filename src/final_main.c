@@ -3,6 +3,7 @@
 #include <time.h>
 #include <math.h>
 #include <string.h>
+#include <unistd.h>
 
 //Model limits
 #define MAX_Build 2000
@@ -135,14 +136,14 @@ int read_neighbors(struct building * building_list, int number_buildings){
     
     if (f==NULL) {
         perror("Error");
-        return 1;
+        return -1;
     }
 
     char buffer[256];
 
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
-        return 1;   // empty file
+        return -1;   
     }
 
     while (fgets(buffer, sizeof buffer, f) != NULL) {
@@ -307,7 +308,7 @@ int setup(double distribution[5*MAX_Area],
           struct building *building_list,
           struct household *household_list)
 {
-    srandom(time(NULL));
+    srandom(time(NULL) + getpid()); 
     int household_count = 0;
     // distribution is a table n x 5 of (stat. area, jew share, muslim share, christans & others share), where n is the number of areas
 
@@ -819,11 +820,41 @@ void write_results(struct area * area_list, int number_areas, const char *filena
     fclose(f);
 }
 
+// Share of Arab population in Yaffo for each iteration 
+double calculate_arab_share(void) {
+    double jew_count = 0;
+    double arab_count = 0;
+
+    for (int a = 0; a < number_agents; a++) {
+        if (agent_list[a].housing_id == 0) {
+            continue;   // people that left the city or in-migrant who did not yet settle
+        }
+
+        if (agent_list[a].ethnicity == Aj) {
+            jew_count = jew_count + size_jew; // as Aj is for 1 household, holding n (n=size_jew) people
+        }
+        if (agent_list[a].ethnicity == Am) {
+            arab_count = arab_count + size_muslim;
+        }
+        if (agent_list[a].ethnicity == Ac) {
+            arab_count = arab_count + size_christian;
+        }
+    }
+
+    double total_pop = jew_count + arab_count;
+    if (total_pop == 0) {
+        return 0.0;   
+    }
+
+    double arab_share = arab_count / total_pop;
+    return arab_share;
+}
+
 // Main- Tests, Run and Result files
 void next_results_path(char *results_path, int size) {
     int run = 1;
     while (1) {
-        snprintf(results_path, size, "../results/results_distribution_%d.csv", run);
+        snprintf(results_path, size, "../results/results_%d_distribution.csv", run);
         FILE *f = fopen(results_path, "r");   // does this file already exist?
         if (f == NULL) {
             return;   // no: this name is free, we keep it
@@ -869,7 +900,7 @@ int main(void){
     number_agents = setup(distribution, area_list, number_areas, building_list, agent_list);
     printf("number of agents: %d\n\n", number_agents);
     if (number_agents < 0) {
-        return 1;   // distribution and areas are not aligned
+        return -1;  
     }
 
     // 5. Dissonance test on the first agent
@@ -889,6 +920,14 @@ int main(void){
             t, migrant_count, moves, left_city);
         t = t + 1;
     }
+
+    FILE *share_file = fopen("../results/arab_share.csv", "w");
+    if (share_file == NULL) {
+        perror("Error");
+        return -1;
+    }
+    fprintf(share_file, "iteration,arab_share\n");
+    fprintf(share_file, "%d,%f\n", 0, calculate_arab_share());
 
     // 7. Results
    char results_path[200];
