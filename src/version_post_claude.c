@@ -27,8 +27,8 @@
 # define very_high 0.95
 
 //Define styles
-#define oriental 0
-#define block 1 
+#define block 0 
+#define oriental 1
 
 //Model constants
 #define P0 0.05
