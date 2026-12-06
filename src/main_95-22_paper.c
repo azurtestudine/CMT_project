@@ -47,7 +47,7 @@
 #define L_jew 0.3           // probability to leave the city when failing to resettle for Jews
 #define L_arab 0.03          // probability to leave the city when failing to resettle for Arabs
 #define N_in_migrants 300    // potential in-migrants per year (ratios are Arabs:Jews = 1:2, Christians:Muslims = 1:2)
-#define N_steps 40           // number of iterations (years)
+#define N_steps 27           // number of iterations (years)
 
 // 0. Base code
 struct household {
@@ -854,7 +854,7 @@ double calculate_arab_share(void) {
 void next_results_path(char *results_path, int size) {
     int run = 1;
     while (1) {
-        snprintf(results_path, size, "../results/results_%d_distribution_1995.csv", run);
+        snprintf(results_path, size, "../results/simulation/results_%d_paper_distribution_2022.csv", run);
         FILE *f = fopen(results_path, "r");   // does this file already exist?
         if (f == NULL) {
             return;   // no: this name is free, we keep it
@@ -895,7 +895,7 @@ int main(void){
 
     // 4. Population
     double distribution[5* MAX_Area];
-    read_distribution("../data/distribution_1955.csv", distribution);
+    read_distribution("../data/distribution_1995.csv", distribution);
 
     number_agents = setup(distribution, area_list, number_areas, building_list, agent_list);
     printf("number of agents: %d\n\n", number_agents);
@@ -913,7 +913,7 @@ int main(void){
         first_agent.ethnicity, first_agent.housing_id, D);       // expected: between 0 and 1
 
     // 6. Simulation
-    FILE *share_file = fopen("../results/arab_share.csv", "a");
+    FILE *share_file = fopen("../results/simulation/paper_arab_share_2022.csv", "a");
     if (share_file == NULL) {
         perror("Error");
         return -1;
