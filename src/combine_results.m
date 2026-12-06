@@ -15,21 +15,20 @@ if ~exist(output_folder, 'dir')
 end
 
 % one line per scenario:
-% {subfolder, pattern of the zone files, name of the arab share file, start year, name of the output}
-% (change the names if your files are called differently; a scenario without files is skipped)
+% {subfolder, pattern of the zone files, name (or pattern) of the arab share file, start year, name of the output}
+% (a scenario without files is skipped)
 scenarios = {
-    'calibration', '*distribution_1955.csv', 'arab_share.csv',          1955, 'calibration_1955_1995';
-    'simulation',  '*distribution_1995.csv', 'arab_share.csv',          1995, 'simulation_1995_2022';
-    'simulation',  'paper_results_*.csv',    'paper_arab_share.csv',    1995, 'paper_1995_2022';
-    'simulation',  'total_results_*.csv',    'total_arab_share.csv',    1995, 'total_1995_2022';
-    'simulation',  'zones_results_*.csv',    'zones_arab_share.csv',    1995, 'zones_1995_2022';
+    'calibration', '*distribution_1955.csv',                  '*arab_share*.csv',          1955, 'calibration_1955_1995';
+    'simulation',  'paper_results_*_distribution_2022.csv',   'paper_arab_share_2022.csv',  1995, 'paper_1995_2022';
+    'simulation',  'results_*_real_distribution_2022.csv',    'real_arab_share_2022.csv',   1995, 'real_1995_2022';
+    'simulation',  'results_*_real_z_distribution_2022.csv',  'real_z_arab_share_2022.csv', 1995, 'real_z_1995_2022';
 };
 
 for s = 1:size(scenarios, 1)
 
     folder     = fullfile(results_folder, scenarios{s, 1});
     zone_files = dir(fullfile(folder, scenarios{s, 2}));
-    share_file = fullfile(folder, scenarios{s, 3});
+    share_list = dir(fullfile(folder, scenarios{s, 3}));
     start_year = scenarios{s, 4};
     name       = scenarios{s, 5};
 
@@ -69,9 +68,10 @@ for s = 1:size(scenarios, 1)
     end
 
     %2. Arab share: one line per iteration, statistics over all runs
-    if ~isfile(share_file)
+    if isempty(share_list)
         disp("no share file")
     else
+        share_file = fullfile(folder, share_list(1).name);
         data       = readmatrix(share_file, "NumHeaderLines", 1);   % columns: iteration, arab_share
         iterations = unique(data(:, 1));                            % 0, 1, ..., N_steps
         n_it       = length(iterations);
