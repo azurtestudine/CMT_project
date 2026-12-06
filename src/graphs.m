@@ -12,28 +12,38 @@ n_runs=length(distribution_files);
 % for each run
 
 %1. Share
-data = readmatrix(arab_share_file, "NumHeaderLines", 1);
-n_iteration= size(data, 2)/n_runs;
+if  isempty(arab_share_file)
+    disp("no share file ")
+else
+    data = readmatrix(fullfile(folder, arab_share_file(1).name),"NumHeaderLines", 1);
+    n_iteration= size(data, 1)/n_runs;
+    disp("share file read with " + n_iteration +" iterations" )
 
-arab_share=zeros(n,1);
-for i = 1:l_a
-    arab_share= arab_share + data(1+40*i:40+40*i,2);
+    arab_share=zeros(n_iteration,1);
+    for i = 1:l_a
+       arab_share= arab_share + data(1 + i*n_iteration : (i+1)*n_iteration, 2);
+    end
+    arab_share=arab_share/n_runs;
+
+    %creating x
+    x = 1:n_iteration.' +1954;
+
+    %plotting
+    scatter(x, arab_share)
+    title("Arab share over time");
+    xlabel("time (years)");
+    ylabel("arab share")
 end
-arab_share=arab_share/n_runs;
 
-%creating x
-x = 1:n_iteration.' +1954;
-
-%plotting
-scatter(x, arab_share)
-title("Arab share over time");
-xlabel("time (years)");
-ylabel("arab share")
 
 %2. Distribution
-for i = 1:n_runs
-    filename = fullfile(folder, distribution_files(i).name);
-    data = readmatrix(filename, "NumHeaderLines", 1);
+if  isempty(distribution_files)
+    disp("no distribution files")
+else
+    for i = 1:n_runs
+        filename = fullfile(folder, distribution_files(i).name);
+        data = readmatrix(filename, "NumHeaderLines", 1);
+    end
 end
 
 
@@ -43,59 +53,42 @@ end
 % Simulation: 1995-2022
 %-----------------------------------------------------------------------------------------------
 
-folder = "simulation";
-pathtofiles= fullfile(fileparts(pwd), 'results', 'simulation');
-distribution_files = dir(fullfile(folder, "*distribution.csv"));
-arab_share_file = dir(fullfile(folder, "*arab_share.csv"));
+folder = fullfile(fileparts(pwd), 'results', 'simulation');
+distribution_files = dir(fullfile(folder, '*distribution.csv'));
+arab_share_file   = dir(fullfile(folder, '*arab_share.csv'));
 n_runs=length(distribution_files); 
 
-data = readmatrix(filename, "NumHeaderLines", 1);
-n_iteration= size(data, 2)/n_runs;
-% runs are total model runs, and iterations are equivalent to time passing,
-% for each run
+%1. Share
+if  isempty(arab_share_file)
+    disp("no share file ")
+else
+    data = readmatrix(fullfile(folder, arab_share_file(1).name),"NumHeaderLines", 1);
+    n_iteration= size(data, 1)/n_runs;
+    disp("share file read with " + n_iteration +" iterations" )
 
-arab_share=zeros(n,1);
-for i = 1:l_a
-    arab_share= arab_share + data(1+40*i:40+40*i,2);
+    arab_share=zeros(n_iteration,1);
+    for i = 1:l_a
+        arab_share= arab_share + data(1 + i*n_iteration : (i+1)*n_iteration, 2);
+    end
+    arab_share=arab_share/n_runs;
+
+    %creating x
+    x = 1:n_iteration.' +1954;
+
+    %plotting
+    scatter(x, arab_share)
+    title("Arab share over time");
+    xlabel("time (years)");
+    ylabel("arab share")
 end
-arab_share=arab_share/n_runs;
 
-%creating x
-x = 1:n_iteration.' +1954;
 
-%plotting
-scatter(x, arab_share)
-title(csvfiles(i).name);
-xlabel("time (years)");
-ylabel("arab share")
-
-tiledlayout(4,3)
-for i = 1:12
-    nexttile
-    
-    filename = fullfile(folder, csvfiles(i).name);
-    name{i}=fullfile(csvfiles(i).name)
-    data = readmatrix(filename, "NumHeaderLines", 1);
-
-    CT=data(:,2);
-    Inactivation=data(:,3);
-    Y=-Inactivation;
-    
-    %k_10 value
-    b=CT\Y;
-    k_10(i,1)=b;
-
-    %Graph
-    grid on ;
-    scatter(CT,Y);
-    line(CT,b*CT);
-
-    %if i<12
-    %    figure();
-    %end
-
-    %Graph settings
-    title(csvfiles(i).name);
-    xlabel("CT");
-    ylabel("Inactivation")
+%2. Distribution
+if  isempty(distribution_files)
+    disp("no distribution files")
+else
+    for i = 1:n_runs
+        filename = fullfile(folder, distribution_files(i).name);
+        data = readmatrix(filename, "NumHeaderLines", 1);
+    end
 end
