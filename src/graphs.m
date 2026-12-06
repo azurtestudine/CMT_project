@@ -1,67 +1,44 @@
 %-----------------------------------------------------------------------------------------------
+% Yafo measured population's data
+%-----------------------------------------------------------------------------------------------
+
+folder=fullfile(fileparts(pwd),'data');
+yaffo_file = dir(fullfile(folder, "yaffo_zones_final.csv"));
+yaffo_data = readmatrix(fullfile(folder, yaffo_file(1).name),"NumHeaderLines", 1);
+
+%distributions
+real_arab_distr_95= yaffo_data(:,21);
+model_arab_distr_95= yaffo_data(:,22)
+
+factor= 0.85; % the real fractions are more close to the maximum possible values
+min_a= yaffo_data(:,8)
+max_a= yaffo_data(:,9)
+real_arab_distr_22= min_a*(1-factor)+max_a*factor;
+
+%arab shared
+folder=fullfile(fileparts(pwd),'data');
+share_file = dir(fullfile(folder, "arab_share.csv"));
+share_data = readmatrix(fullfile(folder, yaffo_file(1).name),"NumHeaderLines", 1)
+year=share_data(:,1);
+real_arab_share=share_data(:,2);c
+
+%-----------------------------------------------------------------------------------------------
 % Calibration: 1955-1995
 %-----------------------------------------------------------------------------------------------
 disp("Calibration: 1955-1995")
 
-%pathtofiles= fullfile(fileparts(pwd), 'results', 'calibration');
 folder=fullfile(fileparts(pwd),'results', 'calibration');
 arab_share_file = dir(fullfile(folder, "*arab_share.csv"));
-distribution_files = dir(fullfile(folder, "*distribution_1955.csv"));
-n_runs=length(distribution_files)
+distribution_files = dir(fullfile(folder, "*distribution_1995.csv"));
+n_runs=length(distribution_files);
 
 % runs are total model runs, and iterations are equivalent to time passing,
 % for each run
 
 %1. Share
-if  isempty(arab_share_file)
-    disp("no share file ")
-else
-    data = readmatrix(fullfile(folder, arab_share_file(1).name),"NumHeaderLines", 1);
-    n_iteration= max(data(:,1));
-    disp("share file read with " + n_iteration +" iterations" )
-
-    arab_share=zeros(n_iteration,1);
-    for i = 1:n_runs
-       arab_share= arab_share + data(1 + i*n_iteration : (i+1)*n_iteration, 2);
-    end
-    arab_share=arab_share/n_runs;
-
-    %creating x
-    x = 1:n_iteration.' +1954;
-
-    %plotting
-    scatter(x, arab_share)
-    title("Arab share over time");
-    xlabel("time (years)");
-    ylabel("arab share")
-end
-
-
-%2. Distribution
-if  isempty(distribution_files)
-    disp("no distribution files")
-else
-    for i = 1:n_runs
-        filename = fullfile(folder, distribution_files(i).name);
-        data = readmatrix(filename, "NumHeaderLines", 1);
-    end
-end
-
-
-
-
-%-----------------------------------------------------------------------------------------------
-% Simulation: 1995-2022
-%-----------------------------------------------------------------------------------------------
-disp(" ")
-disp("Simulation: 1995-2022")
-
-folder = fullfile(fileparts(pwd), 'results', 'simulation');
-distribution_files = dir(fullfile(folder, '*distribution_1995.csv'));
-arab_share_file   = dir(fullfile(folder, '*arab_share.csv'));
-n_runs=length(distribution_files)
-
-%1. Share
+%1.1 our model 
+tiledlayout(1,2)
+nexttile
 if  isempty(arab_share_file)
     disp("no share file ")
 else
@@ -79,19 +56,49 @@ else
     x=(1:n_iteration).' + 1954;
 
     %plotting
+    hold on 
     scatter(x, arab_share)
-    title("Arab share over time");
-    xlabel("time (years)");
-    ylabel("arab share")
+    xlabel("time (years)",'FontSize',25);
+    ylabel("arab share", 'FontSize',25);
 end
+
+%1.2 Erez's model
+
+%1.3 Reality
+
+
+
+hold off
 
 
 %2. Distribution
 if  isempty(distribution_files)
     disp("no distribution files")
 else
-    for i = 1:n_runs
+    filename = fullfile(folder, distribution_files(1).name);
+    data = readmatrix(filename, "NumHeaderLines", 1);
+    zones= data(:,1);
+    fration_arab = data(:,7);
+    for i = 2:n_runs
         filename = fullfile(folder, distribution_files(i).name);
         data = readmatrix(filename, "NumHeaderLines", 1);
+        fration_arab = fration_arab +data(:,7);
     end
+    fration_arab = fration_arab /n_runs;
+
+    zones= string(zones);
+    nexttile
+    bar(zones, fration_arab)
 end
+
+
+%---------------------------------------------------§--------------------------------------------
+% Simulation: 1995-2022
+%-----------------------------------------------------------------------------------------------
+disp(" ")
+disp("Simulation: 1995-2022")
+
+folder = fullfile(fileparts(pwd), 'results', 'simulation');
+distribution_files = dir(fullfile(folder, '*distribution_2022.csv'));
+arab_share_file   = dir(fullfile(folder, '*arab_share.csv'));
+n_runs=length(distribution_files);
