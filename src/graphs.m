@@ -34,10 +34,6 @@ ylabel("arab share")
 for i = 1:n_runs
     filename = fullfile(folder, distribution_files(i).name);
     data = readmatrix(filename, "NumHeaderLines", 1);
-
-    CT=data(:,2);
-    Inactivation=data(:,3);
-    Y=-Inactivation;
 end
 
 
