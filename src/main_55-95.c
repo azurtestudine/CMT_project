@@ -854,7 +854,7 @@ double calculate_arab_share(void) {
 void next_results_path(char *results_path, int size) {
     int run = 1;
     while (1) {
-        snprintf(results_path, size, "../results/results_%d_distribution_1995.csv", run);
+        snprintf(results_path, size, "../results/calibration/results_%d_distribution_1995.csv", run);
         FILE *f = fopen(results_path, "r");   // does this file already exist?
         if (f == NULL) {
             return;   // no: this name is free, we keep it
@@ -913,7 +913,7 @@ int main(void){
         first_agent.ethnicity, first_agent.housing_id, D);       // expected: between 0 and 1
 
     // 6. Simulation
-    FILE *share_file = fopen("../results/arab_share.csv", "a");
+    FILE *share_file = fopen("../results/calibration/arab_share.csv", "a");
     if (share_file == NULL) {
         perror("Error");
         return -1;
