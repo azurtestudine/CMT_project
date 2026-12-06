@@ -21,7 +21,10 @@ share_file = dir(fullfile(folder, "arab_share.csv"));
 share_data = readmatrix(fullfile(folder, share_file(1).name),"NumHeaderLines", 1);
 year=share_data(:,1);
 real_arab_share=share_data(:,2);
+<<<<<<< Updated upstream
 %real_arab_share=share_data(:,2)*3.8./(share_data(:,2)*3.8+(1-share_data(:,2))*2)  % agent to pop
+=======
+>>>>>>> Stashed changes
 
 %-----------------------------------------------------------------------------------------------
 % Calibration: 1955-1995
