@@ -31,7 +31,7 @@ disp("Calibration: 1955-1995")
 folder=fullfile(fileparts(pwd),'results', 'calibration');
 arab_share_file = dir(fullfile(folder, "*arab_share.csv"));
 distribution_files = dir(fullfile(folder, "*distribution_1995.csv"));
-n_runs=length(distribution_files);
+n_runs=length(distribution_files)
 
 % runs are total model runs, and iterations are equivalent to time passing,
 % for each run
