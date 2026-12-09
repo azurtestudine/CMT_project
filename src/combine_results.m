@@ -18,8 +18,8 @@ end
 % {subfolder, pattern of the zone files, name (or pattern) of the arab share file, start year, name of the output}
 % (a scenario without files is skipped)
 scenarios = {
-    'calibration', '*distribution_1955.csv',                  '*arab_share*.csv',          1955, 'calibration_1955_1995';
-    'simulation',  'paper_results_*_distribution_2022.csv',   'paper_arab_share_2022.csv',  1995, 'paper_1995_2022';
+    'calibration', 'results_*_distribution_1995.csv',         'arab_share.csv',             1955, 'calibration_1955_1995';
+    'simulation',  'results_*_paper_distribution_2022.csv',   'paper_arab_share_2022.csv',  1995, 'paper_1995_2022';
     'simulation',  'results_*_real_distribution_2022.csv',    'real_arab_share_2022.csv',   1995, 'real_1995_2022';
     'simulation',  'results_*_real_z_distribution_2022.csv',  'real_z_arab_share_2022.csv', 1995, 'real_z_1995_2022';
 };
