@@ -3,8 +3,7 @@
 %-----------------------------------------------------------------------------------------------
 % One line of graphs per scenario:
 %   1. arab share over time (mean of all runs, min-max band) + real data
-%   2. arab fraction per zone (mean of all runs, error bar = std)
-%   3. difference per zone: model - reference (paper AA2 in 1995, census in 2022)
+%   2. difference per zone: model - reference (paper AA2 in 1995, census in 2022)
 
 combined_folder = fullfile(fileparts(pwd), 'results', 'combined');
 data_folder     = fullfile(fileparts(pwd), 'data');
@@ -46,13 +45,11 @@ real_arab_share = share_data(:,2);
 scenarios = {
     'calibration_1955_1995', 'Calibration 1955-1995 (AA2)', unit_calibration, aa2_zones,   aa2_values,         'paper AA2 (1995)';
     'paper_1995_2022',       'Simulation 1995-2022, paper', unit_simulation,  yaffo_zones, real_arab_distr_22, 'census 2022';
-    'real_1995_2022',        'Simulation 1995-2022, real',  unit_simulation,  yaffo_zones, real_arab_distr_22, 'census 2022';
-    'real_z_1995_2022',      'Simulation 1995-2022, real z',unit_simulation,  yaffo_zones, real_arab_distr_22, 'census 2022';
 };
 
 n_scen = size(scenarios, 1);
-figure('Position', [100 100 1500 300*n_scen])
-tiledlayout(n_scen, 3)
+figure('Position', [100 100 1200 400*n_scen])
+tiledlayout(n_scen, 2)
 
 for s = 1:n_scen
     name      = scenarios{s, 1};
@@ -86,21 +83,18 @@ for s = 1:n_scen
         disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.arab_share_mean(end))
     end
 
-    %2. Distribution per zone
+    %2. Zones
     zone_file = fullfile(combined_folder, name + "_zones.csv");
     if ~isfile(zone_file)
         disp("no zone file")
-        nexttile
         nexttile
         continue
     end
     Z = readtable(zone_file);
     if strcmp(unit, 'households')
         fraction_arab = Z.arab_households_mean;
-        error_arab    = zeros(size(fraction_arab));   % std only exists in persons
     else
         fraction_arab = Z.arab_population_mean;
-        error_arab    = Z.arab_population_std;
     end
     zones = string(Z.zone_2022);
 
@@ -110,18 +104,8 @@ for s = 1:n_scen
     reference(found) = ref_value(position(found));
 
     x = 1:length(zones);
-    nexttile
-    bar(x, [fraction_arab reference])
-    hold on
-    errorbar(x - 0.14, fraction_arab, error_arab, 'k.', 'HandleVisibility', 'off')
-    hold off
-    xticks(x)
-    xticklabels(zones)
-    ylabel("arab fraction (" + unit + ")")
-    legend("model", ref_name, 'Location', 'northeast')
-    title("Arab fraction per zone")
 
-    %3. Difference per zone
+    %2. Difference per zone
     difference = fraction_arab - reference;
     nexttile
     bar(x, difference)
