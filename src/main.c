@@ -1028,6 +1028,7 @@ int main(void){
              "../data/distribution_1995.csv",
              "../results/simulation", "paper_distribution_2022", "../results/simulation/paper_arab_share_2022.csv");
 
+             /*
     // ---------- Scenario 3: simulation 1995 -> 2022, real in-migration ----------
     year_start = 1995;
     year_end = 2022;
@@ -1078,3 +1079,4 @@ int main(void){
 
     return 0;
 }
+*/
