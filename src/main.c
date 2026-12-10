@@ -36,23 +36,22 @@
 #define delta 0.05
 #define PI 3.14159265358979
 
-//Household sizes (Benenson et al. 2002, table 6), to convert population into households
-#define size_jew 2.25
+//Household sizes 
 #define size_muslim 4.31
 #define size_christian 3.05
-#define occupancy_max 0.98    // at the beginning, at most 90% of the dwellings of an area are occupied (vacancies are needed to move)
+# define size_jew 2.25
+#define occupancy_max 0.98    // vacancies needed to move
 
 //Migration constants (Benenson et al. 2002)
-#define N_candidates 10      // "several (usually 10) houses are randomly selected"
-#define N_in_migrants 300    // potential in-migrants per year
+#define N_candidates 10      // 10 randomly selected houses 
+#define N_in_migrants 300    // potential in-migrants per year - kept constant
 
 //Scenario parameters: they are not #define anymore, each scenario gives its own values (see main)
 double L_jew;                // probability to leave the city when failing to resettle for Jews
 double L_arab;               // probability to leave the city when failing to resettle for Arabs
 double in_share_jew;         // share of Jews among the in-migrants
 double in_share_muslim;      // share of Muslims among the in-migrants (Christians = the rest)
-int N_steps;                 // number of iterations (years) = year_end - year_start
-
+int N_steps;                 // number of iterations (years)
 // 0. Base code
 struct household {
     int id;
@@ -110,16 +109,15 @@ int read_building(struct building * building_list) {
         buffer[strcspn(buffer, "\r\n")] = '\0';
 
         struct building b;
-        memset(&b, 0, sizeof b);       // everything starts at 0 / NULL
+        memset(&b, 0, sizeof b);      
         b.actual_occupation = 0;
 
         char *token = strtok(buffer, ",");
-        if (token == NULL) continue;   // skip blank lines
+        if (token == NULL) continue;   
         b.id = atoi(token);
 
         token = strtok(NULL, ",");
-        b.style = 1 - atof(token);     // double! values are 0, 0.1, 0.9, 1 / in the file Nature = 1 is oriental, in the paper S = 0 is oriental
-
+        b.style = 1 - atof(token);     
         token = strtok(NULL, ",");
         b.capacity = atoi(token);
 
@@ -163,7 +161,7 @@ int read_neighbors(struct building * building_list, int number_buildings){
         int index= house_id-1;
 
         if (index < 0 || index >= number_buildings) {
-            continue;   //protection to ignore indexes outside our table
+            continue;   
         }
 
         // next numbers: list of neighbors
@@ -190,11 +188,11 @@ int read_area(struct area * area_list) {
         return -1;
     }
 
-    char buffer[8192];   // rows carry many house ids, they are LONG
+    char buffer[8192];   
 
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
-        return -1;   // empty file
+        return -1;   
     }
 
     int n = 0;
@@ -207,31 +205,28 @@ int read_area(struct area * area_list) {
         memset(&a, 0, sizeof a);
 
         char *token = strtok(buffer, ",");
-        if (token == NULL) continue;   // skip blank lines
+        if (token == NULL) continue;  
         a.id_2022 = atoi(token);
 
         token = strtok(NULL, ",");
-        a.id_1995 = atoi(token);       // can be -1 (e.g. zone 731)
+        a.id_1995 = atoi(token);       
 
-        token = strtok(NULL, ",");     // quarter -> not stored
+        token = strtok(NULL, ",");    
         token = strtok(NULL, ",");
         a.population = atoi(token);
 
         // skip the 19 fixed columns between pop and house_id 
-        // (jew_min ... in_model)
         for (int k = 0; k < 19; k++) {
             token = strtok(NULL, ",");
             if (token == NULL) break;
         }
 
-        // everything left is a house id (or nothing, for zone 731)
         a.n_houses = 0;
         while ((token = strtok(NULL, ",")) != NULL) {
-            if (a.n_houses >= MAX_Area_build) break;   // protect the array
+            if (a.n_houses >= MAX_Area_build) break;   
             a.house_ids[a.n_houses] = atoi(token);
             a.n_houses = a.n_houses + 1;
         }
-        //printf("%d\n",a.n_houses);
         area_list[n] = a;
         n = n + 1;
     }
@@ -245,13 +240,9 @@ int read_area(struct area * area_list) {
 struct household agent_list[MAX_Agents];
 int number_agents=0; 
 
-// à mettre dans le terminal 
-//gcc read_csv.c -o read_csv
-//./read_csv
-
 // 2. Setup
-// Table and Population Initialisation
 
+// Table and Population Initialisation
 void removeElement(int* arr, int* size, int index) {
     if (index < 0 || index >= *size) return;
     memmove(&arr[index], &arr[index + 1], (*size - index - 1) * sizeof(int));
@@ -271,10 +262,9 @@ int read_distribution(const char *filename, double *dist) {
 
     char buffer[1024];
 
-    // skip header line
     if (fgets(buffer, sizeof buffer, f) == NULL) {
         fclose(f);
-        return -1;   // empty file
+        return -1;  
     }
 
     int n = 0;
@@ -284,10 +274,10 @@ int read_distribution(const char *filename, double *dist) {
         buffer[strcspn(buffer, "\r\n")] = '\0';
 
         char *token = strtok(buffer, ",");
-        // skip blank/garbage rows (e.g. your "…,,,," line)
+   
         if (token == NULL || *token == '\0') continue;
 
-        dist[5*n + 0] = (double)atoi(token);   // zone id, stored as double
+        dist[5*n + 0] = (double)atoi(token);   
 
         token = strtok(NULL, ",");
         dist[5*n + 1] = atof(token);           // jew
@@ -312,9 +302,8 @@ int setup(double distribution[5*MAX_Area],
           struct building *building_list,
           struct household *household_list)
 {
-    // srandom is now called only once, in main (otherwise runs started in the same second are identical)
+    
     int household_count = 0;
-    // distribution is a table n x 5 of (stat. area, jew share, muslim share, christans & others share), where n is the number of areas
 
     for (int k = 0; k < n_area; k++) {
 
@@ -364,13 +353,13 @@ int setup(double distribution[5*MAX_Area],
             int idx = (int)floor(random() / randomDomaine * n);
             int building_selected = available_buildings[idx];
 
-            struct building *b = &building_list[building_selected - 1];   // house ids start at 1, indexes at 0
+            struct building *b = &building_list[building_selected - 1];   
             struct household hshld;
             memset(&hshld, 0, sizeof hshld);
             hshld.id = household_count;
-            hshld.housing_id = b->id;         // the real house id, for the CSV link
+            hshld.housing_id = b->id;         
 
-            // ethnicity: stacked thresholds, plain else for the last case
+            // ethnicity
             if (i < n_jew) {
                 hshld.ethnicity = Aj;
             } else if (i < n_jew + n_muslim) {
@@ -402,19 +391,18 @@ double random_uniform(void) {
     return random() / randomDomaine;
 }
 
-// Random number from a normal distribution (mean 0, standard deviation 1): Box-Muller method
 double random_gaussian(void) {
     double u1 = random_uniform();
     double u2 = random_uniform();
     if (u1 < 1e-12) {
-        u1 = 1e-12;   // log(0) does not exist
+        u1 = 1e-12;  
     }
     return sqrt(-2.0 * log(u1)) * cos(2.0 * PI * u2);
 }
 
     //Standard deviation of D
  double standard_deviation (double D) {
-    return delta * sqrt(D * (1-D)); //ATTENTION Pense à compiler avec -lm à la fin (gcc main.c -o main -lm)
+    return delta * sqrt(D * (1-D)); 
  }
 
 // Dissonance as a normal random variable truncated on [0, 1], with the mean of table 3 (Benenson et al., eq. 4)
@@ -422,7 +410,7 @@ double random_dissonance(double mean) {
     double SD = standard_deviation(mean);
     double value = mean + SD * random_gaussian();
 
-    while (value < 0 || value > 1) {   // truncated: draw again until inside [0, 1]
+    while (value < 0 || value > 1) {   
         value = mean + SD * random_gaussian();
     }
     return value;
@@ -436,7 +424,7 @@ double Dh(struct household agent, struct building b) {
     return result;
 }
 // Dissonance between householder and neighbors (values given by each scenario, see main)
-double dissonance_p[3][3];   //every line is an agent, and each column is a neighbor
+double dissonance_p[3][3];   
 
 double Dp(struct household agent, struct building house) {
 
@@ -500,16 +488,7 @@ double probability_total (double D) {
         return P0 + (1- P0) * D;
     }
 //3.2.1 Step 1: Marking potential migrants (probability that an agent A decides to change residence)
- //Component of P(D) that is independent of A's characteristics. Changes between runs
 
-/*int residential_choice(struct household agent, struct building house, struct area neighborhood) {
-
-    double D= dissonance_total (agent, house);
-    double P= probability_total(D);
-    //3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies 
-    double Q= 1- P; 
-}
-*/
 // Remove an agent (household) from its current building
 void remove_agent(struct household agent, int index) {
 
@@ -519,7 +498,7 @@ void remove_agent(struct household agent, int index) {
         if (building_list[index].household_ids[i] == agent.id) {
             removeElement(building_list[index].household_ids,
                           &building_list[index].actual_occupation, i);
-            break;   // agent found and removed: stop searching
+            break;   
         }
 
         i = i + 1;
@@ -542,39 +521,13 @@ int migrant_count=0;
 int H[MAX_Build];
 int free_building_count=0;
 
-/*
-Big function migration (all lists)
-1. Potential migrants
- a. according to P(D), decide to migrate or nexttoward
- b. if does, add agent to M (set of all migrating agents)
-
-2. Creating set of available buildings
- a. set of all houses w/ availabilities H
- b. for a in M,
-   i. select randomly 10 Hi in H
-   ii. put it in his special set
-   iii. rank them by most attractive
-
-3. Attribution of available buildings
-  for a in m
-  a. check if Hi is free
-  b. try to occupate Hi
-  c. if succeed
-    i. remove a from M
-    ii. set a new dwelling in duilding & a.ID
-    iii. update H if Hi is full
-
-4. Treating leftovers a in M
-  a. try to leave with proba 1-la
-*/
-
 int candidates[MAX_Agents][N_candidates];       // H_A: ranked candidates (building indexes) of each migrant
 double candidates_Q[MAX_Agents][N_candidates];  // attractiveness Q of each candidate
 int number_candidates[MAX_Agents];
 
 int moved[MAX_Agents];                          // 1 if the migrant has moved, 0 otherwise
 int order[MAX_Agents];                          // random order of the migrants
-int left_city = 0;                            // agents who left the city during this step
+int left_city = 0;                              // agents who left the city during this step
 
 // Fill order with 0, 1, ..., n-1 and shuffle it (Fisher-Yates)
 void shuffle_order(int n) {
@@ -654,7 +607,7 @@ int migration(int number_buildings) {
     int m = 0;
     while (m < migrant_count) {
         struct household agent = agent_list[M[m]];
-        int house_index = agent.housing_id - 1;   // -1 for an in-migrant
+        int house_index = agent.housing_id - 1;   
         number_candidates[m] = 0;
         moved[m] = 0;
 
@@ -663,17 +616,17 @@ int migration(int number_buildings) {
             int random_position = (int)(random_uniform() * free_building_count);
             int h = H[random_position];
 
-            if (h != house_index) {   // not its own building
+            if (h != house_index) {  
                 double D = dissonance_total(agent, building_list[h]);
                 int pos = number_candidates[m];
                 candidates[m][pos] = h;
-                candidates_Q[m][pos] = 1 - probability_total(D);   // equation (3)
+                candidates_Q[m][pos] = 1 - probability_total(D);  
                 number_candidates[m] = pos + 1;
             }
             k = k + 1;
         }
 
-        // rank candidates from most to least attractive (bubble sort)
+        // Rank candidates from most to least attractive (bubble sort)
         int i = 0;
         while (i < number_candidates[m]) {
             int j = 0;
@@ -700,7 +653,7 @@ int migration(int number_buildings) {
     int round = 0;
     while (round < N_candidates) {
 
-        shuffle_order(migrant_count);   // new random order at each round
+        shuffle_order(migrant_count);   
 
         int i = 0;
         while (i < migrant_count) {
@@ -712,9 +665,9 @@ int migration(int number_buildings) {
                 if (building_list[h].actual_occupation < building_list[h].capacity) {   // still free?
                     double Q = candidates_Q[migrant][round];
 
-                    if (random_uniform() < Q) {   // occupies it with probability Q
+                    if (random_uniform() < Q) {   
                         struct household agent = agent_list[M[migrant]];
-                        if (agent.housing_id != 0) {   // a resident leaves its old building (an in-migrant has none)
+                        if (agent.housing_id != 0) {   
                             remove_agent(agent, agent.housing_id - 1);
                         }
                         add_agent(agent, h);
@@ -743,7 +696,7 @@ int migration(int number_buildings) {
 
             if (random_uniform() < L) {
                 remove_agent(agent, agent.housing_id - 1);
-                agent_list[agent.id].housing_id = 0;   // 0 = has left the city
+                agent_list[agent.id].housing_id = 0;   
                 left_city ++;
             }
         }
@@ -794,7 +747,7 @@ void write_results(struct area * area_list, int number_areas, const char *filena
         double arab_population = 0.0;
         if (total > 0) {
             arab_households = (double)(number_M + number_C) / total;
-            // back to persons with the household sizes (as in the paper)
+            
             double persons_J = number_J * size_jew;
             double persons_A = number_M * size_muslim + number_C * size_christian;
             arab_population = persons_A / (persons_J + persons_A);
@@ -815,11 +768,11 @@ double calculate_arab_share(void) {
 
     for (int a = 0; a < number_agents; a++) {
         if (agent_list[a].housing_id == 0) {
-            continue;   // people that left the city or in-migrant who did not yet settle
+            continue;   
         }
 
         if (agent_list[a].ethnicity == Aj) {
-            jew_count = jew_count + size_jew; // as Aj is for 1 household, holding n (n=size_jew) people
+            jew_count = jew_count + size_jew; 
         }
         if (agent_list[a].ethnicity == Am) {
             arab_count = arab_count + size_muslim;
@@ -843,11 +796,11 @@ void next_results_path(char *results_path, int size, const char *results_folder,
     int run = 1;
     while (1) {
         snprintf(results_path, size, "%s/results_%d_%s.csv", results_folder, run, results_name);
-        FILE *f = fopen(results_path, "r");   // does this file already exist?
+        FILE *f = fopen(results_path, "r");   
         if (f == NULL) {
-            return;   // no: this name is free, we keep it
+            return;   
         }
-        fclose(f);    // yes: try the next number
+        fclose(f);   
         run = run + 1;
     }
 }
@@ -884,10 +837,10 @@ int one_run(int number_buildings, int number_areas, const char *distribution_fil
         perror("Error");
         return -1;
     }
-    if (ftell(share_file) == 0) {   // the file is empty: first run, so we write the header
+    if (ftell(share_file) == 0) {   
         fprintf(share_file, "iteration,arab_share\n");
     }
-    fprintf(share_file, "%d,%f\n", 0, calculate_arab_share());   // initial state, before any migration
+    fprintf(share_file, "%d,%f\n", 0, calculate_arab_share());   
 
     int t = 0;
     while (t < N_steps) {
@@ -895,7 +848,7 @@ int one_run(int number_buildings, int number_areas, const char *distribution_fil
         printf("step %d: %d migrants, %d moves, %d left the city\n",
             t, migrant_count, moves, left_city);
 
-        fprintf(share_file, "%d,%f\n", t + 1, calculate_arab_share());   // arab share after this year
+        fprintf(share_file, "%d,%f\n", t + 1, calculate_arab_share());   
 
         t = t + 1;
     }
@@ -946,7 +899,7 @@ int scenario(int n_runs, int number_buildings, int number_areas,
 
 int main(void){
 
-    srandom(time(NULL) + getpid());   // only once for all the runs
+    srandom(time(NULL) + getpid());   
 
     // 1. Buildings
     int number_buildings = read_building(building_list);
@@ -972,7 +925,7 @@ int main(void){
     // 3. Neighbors structured by AI
     read_neighbors(building_list, number_buildings);
 
-    int neighbors_building_2 = building_list[1].nb_neighbors;       //test to see if neighbors_building works
+    int neighbors_building_2 = building_list[1].nb_neighbors;       
     printf("building 2: %d neighbors\n\n", neighbors_building_2);   // expected: 3
 
     // ============================================================
@@ -995,7 +948,7 @@ int main(void){
         [Ac]= {[oriental]= zero, [block]= low} 
     };
     double dp_1[3][3] = {
-        [Aj] = {[Aj] = zero,         [Am] = very_high, [Ac] = high}, //every line is an agent, and each column is a neighbor
+        [Aj] = {[Aj] = zero,         [Am] = very_high, [Ac] = high}, 
         [Am] = {[Aj] = low,         [Am] = zero,      [Ac] = very_low},
         [Ac] = {[Aj] = very_low, [Am] = low,       [Ac] = zero}
     };
