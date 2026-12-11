@@ -929,7 +929,7 @@ int main(void){
     printf("building 2: %d neighbors\n\n", neighbors_building_2);   // expected: 3
 
     // ============================================================
-    // SCENARIOS: fill in the parameters by hand
+    // SCENARIOS
     // ============================================================
     int n = 100;   // number of runs per scenario
 
