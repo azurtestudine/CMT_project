@@ -870,7 +870,7 @@ int one_run(int number_buildings, int number_areas, const char *distribution_fil
     if (ftell(share_file) == 0) {   
         fprintf(share_file, "iteration,population_share,agent_share\n");
     }
-    fprintf(share_file, "%d,%f,%f\n", 0, calculate_population_arab_share(),calculate_agent_arab_share);   
+    fprintf(share_file, "%d,%f,%f\n", 0, calculate_population_arab_share(),calculate_agent_arab_share());   
 
     int t = 0;
     while (t < N_steps) {
@@ -878,7 +878,7 @@ int one_run(int number_buildings, int number_areas, const char *distribution_fil
         printf("step %d: %d migrants, %d moves, %d left the city\n",
             t, migrant_count, moves, left_city);
 
-        fprintf(share_file, "%d,%f,%f\n", t + 1, calculate_population_arab_share(), calculate_agent_arab_share);   
+        fprintf(share_file, "%d,%f,%f\n", t + 1, calculate_population_arab_share(), calculate_agent_arab_share());   
 
         t = t + 1;
     }
@@ -1011,7 +1011,7 @@ int main(void){
              "../data/distribution_1995.csv",
              "../results/simulation", "paper_distribution_2022", "../results/simulation/paper_arab_share_2022.csv");
 
-             /*
+             
     // ---------- Scenario 3: simulation 1995 -> 2022, real in-migration ----------
     year_start = 1995;
     year_end = 2022;
@@ -1062,4 +1062,3 @@ int main(void){
 
     return 0;
 }
-*/
