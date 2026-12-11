@@ -53,11 +53,9 @@ tiledlayout(n_scen, 2)
 
 for s = 1:n_scen
     name      = scenarios{s, 1};
-    title_s   = scenarios{s, 2};
     unit      = scenarios{s, 3};
     ref_zones = scenarios{s, 4};
     ref_value = scenarios{s, 5};
-    ref_name  = scenarios{s, 6};
 
     disp(" ")
     disp("Scenario: " + name)
@@ -69,17 +67,14 @@ for s = 1:n_scen
         disp("no share file")
     else
         S = readtable(share_file);
-        hold on
-        fill([S.year; flipud(S.year)], [S.arab_share_min; flipud(S.arab_share_max)], ...
-             [0.8 0.8 1], 'EdgeColor', 'none')                                    % min-max of all runs
-        plot(S.year, S.arab_share_mean, 'b', 'LineWidth', 1.5)                    % mean of all runs
+        hold on                                   % min-max of all runs
+        plot(S.year, S.arab_share_mean, 'b', 'LineWidth', 1.5, 'Color', [0, 0.3270, 0.610])                    % mean of all runs
         in_period = year >= min(S.year) & year <= max(S.year);
-        scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled')   % real data
+        scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled', MarkerFaceColor=[0.1, 0.65, 0.1])   % real data
         hold off
-        xlabel("time (years)")
-        ylabel("arab share")
-        legend("min-max (" + S.n_runs(1) + " runs)", "model mean", "real", 'Location', 'northwest')
-        title(title_s)
+        xlabel("Time (years)",FontSize=16)
+        ylabel("Arab share",FontSize=16)
+        legend("min-max (" + S.n_runs(1) + " runs)", "real share", "real", 'Location', 'northwest')
         disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.arab_share_mean(end))
     end
 
@@ -108,11 +103,11 @@ for s = 1:n_scen
     %2. Difference per zone
     difference = fraction_arab - reference;
     nexttile
-    bar(x, difference)
+    bar(x, difference, "Color", [0, 0.4470, 0.7410])
     xticks(x)
     xticklabels(zones)
-    ylabel("model - " + ref_name)
-    title("Difference per zone")
+    xlabel("2022 Statistical area",FontSize=16)
+    ylabel("Model - " + ref_name, FontSize=16)
 
     rmse = sqrt(mean(difference(~isnan(difference)).^2));
     disp("zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
