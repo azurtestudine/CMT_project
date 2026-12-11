@@ -762,9 +762,9 @@ void write_results(struct area * area_list, int number_areas, const char *filena
 }
 
 // Share of Arab population in Yaffo for each iteration 
-double calculate_arab_share(void) {
-    double jew_count = 0;
-    double arab_count = 0;
+double calculate_population_arab_share(void) {
+    double pop_jew_count = 0;
+    double pop_arab_count = 0;
 
     for (int a = 0; a < number_agents; a++) {
         if (agent_list[a].housing_id == 0) {
@@ -772,24 +772,54 @@ double calculate_arab_share(void) {
         }
 
         if (agent_list[a].ethnicity == Aj) {
-            jew_count = jew_count + size_jew; 
+            pop_jew_count = pop_jew_count + size_jew; 
         }
         if (agent_list[a].ethnicity == Am) {
-            arab_count = arab_count + size_muslim;
+            pop_arab_count = pop_arab_count + size_muslim;
         }
         if (agent_list[a].ethnicity == Ac) {
-            arab_count = arab_count + size_christian;
+            pop_arab_count = pop_arab_count + size_christian;
         }
     }
 
-    double total_pop = jew_count + arab_count;
+    double total_pop = pop_jew_count + pop_arab_count;
     if (total_pop == 0) {
         return 0.0;   
     }
 
-    double arab_share = arab_count / total_pop;
-    return arab_share;
+    double population_arab_share = pop_arab_count / total_pop;
+    return population_arab_share;
 }
+
+double calculate_agent_arab_share(void) {
+    double a_jew_count = 0;
+    double a_arab_count = 0;
+
+    for (int a = 0; a < number_agents; a++) {
+        if (agent_list[a].housing_id == 0) {
+            continue;   
+        }
+
+        if (agent_list[a].ethnicity == Aj) {
+            a_jew_count +=1 ; 
+        }
+        if (agent_list[a].ethnicity == Am) {
+            a_arab_count +=1 ;
+        }
+        if (agent_list[a].ethnicity == Ac) {
+            a_arab_count += 1 ;
+        }
+    }
+
+    double total_pop = a_jew_count + a_arab_count;
+    if (total_pop == 0) {
+        return 0.0;   
+    }
+
+    double agent_arab_share = a_arab_count / total_pop;
+    return agent_arab_share;
+}
+
 
 // Main- Tests, Run and Result files
 void next_results_path(char *results_path, int size, const char *results_folder, const char *results_name) {
@@ -838,9 +868,9 @@ int one_run(int number_buildings, int number_areas, const char *distribution_fil
         return -1;
     }
     if (ftell(share_file) == 0) {   
-        fprintf(share_file, "iteration,arab_share\n");
+        fprintf(share_file, "iteration,population_share,agent_share\n");
     }
-    fprintf(share_file, "%d,%f\n", 0, calculate_arab_share());   
+    fprintf(share_file, "%d,%f,%f\n", 0, calculate_population_arab_share(),calculate_agent_arab_share);   
 
     int t = 0;
     while (t < N_steps) {
@@ -848,7 +878,7 @@ int one_run(int number_buildings, int number_areas, const char *distribution_fil
         printf("step %d: %d migrants, %d moves, %d left the city\n",
             t, migrant_count, moves, left_city);
 
-        fprintf(share_file, "%d,%f\n", t + 1, calculate_arab_share());   
+        fprintf(share_file, "%d,%f,%f\n", t + 1, calculate_population_arab_share(), calculate_agent_arab_share);   
 
         t = t + 1;
     }
