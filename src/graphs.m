@@ -47,8 +47,7 @@ real_arab_share = share_data(:,2);
 scenarios = {
     'calibration_1955_1995', 'Calibration 1955-1995 (AA2)', aa2_zones,   aa2_values,         'paper AA2 (1995)';
     'paper_1995_2022',       'Simulation 1995-2022, paper',  yaffo_zones, real_arab_distr_22, 'census 2022';
-    'real_1995_2022',       'Simulation 1995-2022, real', yaffo_zones, real_arab_distr_22, 'census 2022';
-    'real_z_1995_2022',       'Simulation 1995-2022, real z', yaffo_zones, real_arab_distr_22, 'census 2022'
+    'real_1995_2022',       'Simulation 1995-2022, real', yaffo_zones, real_arab_distr_22, 'census 2022'
 };
 
 n_scen = size(scenarios, 1);
