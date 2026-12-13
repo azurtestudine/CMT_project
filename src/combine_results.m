@@ -61,9 +61,9 @@ for s = 1:size(scenarios, 1)
                       repmat(n_runs, n_zones, 1), ...
                       'VariableNames', {'zone_2022', 'households_mean', 'arab_households_mean', ...
                                         'arab_population_mean', 'arab_population_std', ...
-                                        'arab_population_min', 'arab_population_max', 'n_runs'});
+                                        'arab_population_min', 'arab_population_max','n_runs'});
 
-        writetable(zones, fullfile(output_folder, name + "_zones.csv"));
+        writetable(zones, fullfile(output_folder, name + "_distribution.csv"));
         disp(n_runs + " zone files combined")
     end
 
@@ -72,20 +72,23 @@ for s = 1:size(scenarios, 1)
         disp("no share file")
     else
         share_file = fullfile(folder, share_list(1).name);
-        data       = readmatrix(share_file, "NumHeaderLines", 1);   % columns: iteration, arab_share
+        data       = readmatrix(share_file, "NumHeaderLines", 1);   % columns: iteration, arab_share, agent_share
         iterations = unique(data(:, 1));                            % 0, 1, ..., N_steps
         n_it       = length(iterations);
 
-        share = zeros(n_it, 7);
+        share = zeros(n_it, 8);
         for k = 1:n_it
-            values = data(data(:, 1) == iterations(k), 2);   % this iteration, all runs
+            rows   = data(:, 1) == iterations(k);              % this iteration, all runs
+            values = data(rows, 2);
+            agents = data(rows, 3);
             share(k, :) = [iterations(k), start_year + iterations(k), ...
-                           mean(values), std(values), min(values), max(values), length(values)];
+                mean(values), std(values), min(values), max(values), ...
+                mean(agents), length(values)];
         end
 
-        share = array2table(share, 'VariableNames', {'iteration', 'year', 'arab_share_mean', ...
-                                                     'arab_share_std', 'arab_share_min', ...
-                                                     'arab_share_max', 'n_runs'});
+        share = array2table(share, 'VariableNames', {'iteration', 'year', 'pop_share_mean', ...
+            'pop_share_std', 'pop_share_min', ...
+            'pop_share_max', 'agent_share', 'n_runs'});
 
         writetable(share, fullfile(output_folder, name + "_arab_share.csv"));
         disp(n_it + " iterations combined, " + share.n_runs(1) + " runs")
