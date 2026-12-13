@@ -106,8 +106,10 @@ disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.pop_share_mean(e
 %2. Share per zone
 % ----------------------------------------------------------------------------------------------------
 for s = 1:2
+    name      = scenarios{s, 1};                       % <-- FIX: reassign per scenario
+    unit      = scenarios{s, 2};                       % <-- FIX: reassign per scenario
     zone_file = fullfile(combined_folder, name + "_distribution.csv");
-    ref_name = scenarios{s, 5};
+    ref_name  = scenarios{s, 5};
     ref_zones = scenarios{s, 3};
 
     if ~isfile(zone_file)
@@ -129,9 +131,8 @@ for s = 1:2
     reference(found) = ref_value(position(found));
     x = 1:length(zones);
 
-    %2. Difference per zone
     difference = fraction_arab - reference;
-    nexttile
+    ax = nexttile;
     bar(x, difference, "Color", [0, 0.4470, 0.7410])
     xticks(x)
     xticklabels(zones)
@@ -140,4 +141,6 @@ for s = 1:2
 
     rmse = sqrt(mean(difference(~isnan(difference)).^2));
     disp("zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
+
+    exportgraphics(ax, fullfile(combined_folder, name + "_zones_diff.png"), 'Resolution', 300)
 end
