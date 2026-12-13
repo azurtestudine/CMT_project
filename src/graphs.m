@@ -8,11 +8,6 @@
 combined_folder = fullfile(fileparts(pwd), 'results', 'combined');
 data_folder     = fullfile(fileparts(pwd), 'data');
 
-% Unit used for the zones: 'households' or 'population'
-% (the paper's zone maps fit in households, the 2022 census is in persons)
-unit_calibration = 'households';
-unit_simulation  = 'population';
-
 %-----------------------------------------------------------------------------------------------
 % Yafo measured population's data
 %-----------------------------------------------------------------------------------------------
@@ -43,47 +38,78 @@ real_arab_share = share_data(:,2);
 % Scenarios: {name of the combined files, title, unit, reference zones, reference values, reference name}
 %-----------------------------------------------------------------------------------------------
 scenarios = {
-    'calibration_1955_1995', 'Calibration 1955-1995 (AA2)', unit_calibration, aa2_zones,   aa2_values,         'paper AA2 (1995)';
-    'paper_1995_2022',       'Simulation 1995-2022, paper', unit_simulation,  yaffo_zones, real_arab_distr_22, 'census 2022';
-    'real_1995_2022',       'Simulation 1995-2022, real', unit_simulation,  yaffo_zones, real_arab_distr_22, 'census 2022';
-    'real_z_1995_2022',       'Simulation 1995-2022, real z', unit_simulation,  yaffo_zones, real_arab_distr_22, 'census 2022'
+    'calibration_1955_1995', 'Calibration 1955-1995 (AA2)', aa2_zones,   aa2_values,         'paper AA2 (1995)';
+    'paper_1995_2022',       'Simulation 1995-2022, paper',  yaffo_zones, real_arab_distr_22, 'census 2022';
+    'real_1995_2022',       'Simulation 1995-2022, real', yaffo_zones, real_arab_distr_22, 'census 2022';
+    'real_z_1995_2022',       'Simulation 1995-2022, real z', yaffo_zones, real_arab_distr_22, 'census 2022'
 };
 
 n_scen = size(scenarios, 1);
 figure('Position', [100 100 1200 400*n_scen])
-tiledlayout(n_scen, 2)
+tiledlayout(2, 2)
+nexttile
 
-for s = 1:n_scen
+%1. Share over time
+% ----------------------------------------------------------------------------------------------------
+s=1;
+name      = scenarios{s, 1};
+unit      = scenarios{s, 2};
+ref_value = scenarios{s, 4};
+disp(" ")
+disp("Scenario: " + name)
+
+
+share_file = fullfile(combined_folder, name + "_arab_share.csv");
+if ~isfile(share_file)
+    disp("no share file")
+else
+    S = readtable(share_file);
+    hold on                                   % min-max of all runs
+    plot(S.year, S.pop_share_mean, 'b', 'LineWidth', 1.5, 'Color', [0, 0.3270, 0.610]) 
+    plot(S.year, S.agent_share, '--', 'LineWidth', 1.5, 'Color', [0, 0.3270, 0.610])  % mean of all runs
+    in_period = year >= min(S.year) & year <= max(S.year);
+    scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled', MarkerFaceColor=[0.1, 0.65, 0.1])   % real data
+    xlabel("Time (years)",FontSize=16)
+    ylabel("Arab share",FontSize=16)
+    legend("population share", "agent share", "real share, population and agent", 'Location', 'northwest')
+    disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.pop_share_mean(end))
+    hold off
+end 
+
+nexttile
+for s = 2:n_scen
     name      = scenarios{s, 1};
-    unit      = scenarios{s, 3};
-    ref_zones = scenarios{s, 4};
-    ref_value = scenarios{s, 5};
-
+    unit      = scenarios{s, 2};
+    ref_value = scenarios{s, 4};
+    colors=[[0, 0.3270, 0.610],[0.7, 0.2, 0.2],[0.7, 0.55, 0.3]];
+ 
     disp(" ")
     disp("Scenario: " + name)
 
-    %1. Share over time
-    nexttile
     share_file = fullfile(combined_folder, name + "_arab_share.csv");
     if ~isfile(share_file)
         disp("no share file")
     else
         S = readtable(share_file);
         hold on                                   % min-max of all runs
-        plot(S.year, S.arab_share_mean, 'b', 'LineWidth', 1.5, 'Color', [0, 0.3270, 0.610])                    % mean of all runs
+        plot(S.year, S.pop_share_mean, "Color",colors((1:3)+3*(s-2)), 'LineWidth', 1.5) 
         in_period = year >= min(S.year) & year <= max(S.year);
-        scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled', MarkerFaceColor=[0.1, 0.65, 0.1])   % real data
-        hold off
-        xlabel("Time (years)",FontSize=16)
-        ylabel("Arab share",FontSize=16)
-        legend("min-max (" + S.n_runs(1) + " runs)", "real share", "real", 'Location', 'northwest')
-        disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.arab_share_mean(end))
     end
 end
+scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled', MarkerFaceColor=[0.1, 0.65, 0.1])   % real data
+xlabel("Time (years)",FontSize=16)
+ylabel("Arab population share",FontSize=16)
+legend("paper scenario", "scenario 2", "scenario 3", "real population share")
+disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.pop_share_mean(end))
 
+
+%2. Share per zone
+% ----------------------------------------------------------------------------------------------------
 for s = 1:2
-    %2. Zones
     zone_file = fullfile(combined_folder, name + "_zones.csv");
+    ref_name = scenarios{s, 5};
+    ref_zones = scenarios{s, 3};
+
     if ~isfile(zone_file)
         disp("no zone file")
         nexttile
@@ -101,7 +127,6 @@ for s = 1:2
     [found, position] = ismember(Z.zone_2022, ref_zones);
     reference = nan(size(fraction_arab));
     reference(found) = ref_value(position(found));
-
     x = 1:length(zones);
 
     %2. Difference per zone
