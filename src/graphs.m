@@ -1,12 +1,19 @@
 %-----------------------------------------------------------------------------------------------
 % Graphs from the combined files (run combine_results.m first!)
 %-----------------------------------------------------------------------------------------------
-% One line of graphs per scenario:
-%   1. arab share over time (mean of all runs, min-max band) + real data
-%   2. difference per zone: model - reference (paper AA2 in 1995, census in 2022)
+%   1. arab share over time: calibration, then the three 1995-2022 scenarios
+%   2. difference per zone: model - reference (paper AA2 in 1995, census in 2022), only for s = 1, 2
+% Every graph is saved as a PNG in results/figures
 
 combined_folder = fullfile(fileparts(pwd), 'results', 'combined');
 data_folder     = fullfile(fileparts(pwd), 'data');
+figure_folder   = fullfile(fileparts(pwd), 'results', 'figures');   % folder for the PNG files
+if ~exist(figure_folder, 'dir')
+    mkdir(figure_folder);
+end
+
+% Unit used for the zones (the paper's zone maps fit in households, the 2022 census is in persons)
+units = {'households', 'population'};   % s = 1 (calibration), s = 2 (paper simulation)
 
 %-----------------------------------------------------------------------------------------------
 % Yafo measured population's data
@@ -45,16 +52,14 @@ scenarios = {
 };
 
 n_scen = size(scenarios, 1);
-figure('Position', [100 100 1200 400*n_scen])
+fig = figure('Position', [100 100 1200 400*n_scen]);
 tiledlayout(2, 2)
-nexttile
+ax_share_1 = nexttile;
 
 %1. Share over time
 % ----------------------------------------------------------------------------------------------------
 s=1;
 name      = scenarios{s, 1};
-unit      = scenarios{s, 2};
-ref_value = scenarios{s, 4};
 disp(" ")
 disp("Scenario: " + name)
 
@@ -76,11 +81,9 @@ else
     hold off
 end 
 
-nexttile
+ax_share_2 = nexttile;
 for s = 2:n_scen
     name      = scenarios{s, 1};
-    unit      = scenarios{s, 2};
-    ref_value = scenarios{s, 4};
     colors=[[0, 0.3270, 0.610],[0.7, 0.2, 0.2],[0.7, 0.55, 0.3]];
  
     disp(" ")
@@ -100,17 +103,23 @@ scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled', MarkerFa
 xlabel("Time (years)",FontSize=16)
 ylabel("Arab population share",FontSize=16)
 legend("paper scenario", "scenario 2", "scenario 3", "real population share")
+hold off
 disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.pop_share_mean(end))
+
+exportgraphics(ax_share_1, fullfile(figure_folder, "share_calibration_1955_1995.png"), 'Resolution', 300)
+exportgraphics(ax_share_2, fullfile(figure_folder, "share_scenarios_1995_2022.png"), 'Resolution', 300)
 
 
 %2. Share per zone
 % ----------------------------------------------------------------------------------------------------
 for s = 1:2
-    name      = scenarios{s, 1};                       % <-- FIX: reassign per scenario
-    unit      = scenarios{s, 2};                       % <-- FIX: reassign per scenario
-    zone_file = fullfile(combined_folder, name + "_distribution.csv");
-    ref_name  = scenarios{s, 5};
+    % every parameter is read again for THIS scenario (otherwise they keep the values of the last loop)
+    name      = scenarios{s, 1};
+    unit      = units{s};                 % column 2 of scenarios is the title, not the unit
     ref_zones = scenarios{s, 3};
+    ref_value = scenarios{s, 4};          % was missing: the values of the last scenario (census 2022) were used
+    ref_name  = scenarios{s, 5};
+    zone_file = fullfile(combined_folder, name + "_distribution.csv");
 
     if ~isfile(zone_file)
         disp("no zone file")
@@ -133,14 +142,19 @@ for s = 1:2
 
     difference = fraction_arab - reference;
     ax = nexttile;
-    bar(x, difference, "Color", [0, 0.4470, 0.7410])
+    bar(x, difference, 'FaceColor', [0, 0.4470, 0.7410])   % bars have no "Color" property
     xticks(x)
     xticklabels(zones)
     xlabel("2022 Statistical area",FontSize=16)
     ylabel("Model - " + ref_name, FontSize=16)
 
-    rmse = sqrt(mean(difference(~isnan(difference)).^2));
-    disp("zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
+    valid = ~isnan(difference);
+    rmse = sqrt(mean(difference(valid).^2));
+    disp(name + ", zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
+    disp("mean difference = " + mean(difference(valid)) + ", mean absolute difference = " + mean(abs(difference(valid))))
 
-    exportgraphics(ax, fullfile(combined_folder, name + "_zones_diff.png"), 'Resolution', 300)
+    exportgraphics(ax, fullfile(figure_folder, "difference_" + name + ".png"), 'Resolution', 300)
 end
+
+% the whole figure (4 graphs) in one PNG
+exportgraphics(fig, fullfile(figure_folder, "all_graphs.png"), 'Resolution', 300)
