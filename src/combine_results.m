@@ -63,7 +63,7 @@ for s = 1:size(scenarios, 1)
                                         'arab_population_mean', 'arab_population_std', ...
                                         'arab_population_min', 'arab_population_max','n_runs'});
 
-        writetable(zones, fullfile(output_folder, name + "_zones.csv"));
+        writetable(zones, fullfile(output_folder, name + "_distribution.csv"));
         disp(n_runs + " zone files combined")
     end
 

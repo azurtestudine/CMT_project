@@ -106,7 +106,7 @@ disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.pop_share_mean(e
 %2. Share per zone
 % ----------------------------------------------------------------------------------------------------
 for s = 1:2
-    zone_file = fullfile(combined_folder, name + "_zones.csv");
+    zone_file = fullfile(combined_folder, name + "_distribution.csv");
     ref_name = scenarios{s, 5};
     ref_zones = scenarios{s, 3};
 
