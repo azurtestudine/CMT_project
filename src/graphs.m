@@ -1,9 +1,9 @@
 %-----------------------------------------------------------------------------------------------
 % Graphs from the combined files (run combine_results.m first!)
 %-----------------------------------------------------------------------------------------------
-% One line of graphs per scenario:
-%   1. arab share over time (mean of all runs, min-max band) + real data
-%   2. difference per zone: model - reference (paper AA2 in 1995, census in 2022)
+% 1. arab share over time (mean of all runs) + real data, for every scenario
+% 2. difference per zone: model - reference (paper AA2 in 1995, census in 2022), for s = 1, 2
+% Every graph is saved as a PNG in results/figures
 
 combined_folder = fullfile(fileparts(pwd), 'results', 'combined');
 data_folder     = fullfile(fileparts(pwd), 'data');
@@ -50,43 +50,56 @@ scenarios = {
 };
 
 n_scen = size(scenarios, 1);
-figure('Position', [100 100 1200 400*n_scen])
-tiledlayout(n_scen, 2)
 
+% folder where the PNG files are saved
+figure_folder = fullfile(fileparts(pwd), 'results', 'figures');
+if ~exist(figure_folder, 'dir')
+    mkdir(figure_folder);
+end
+
+%-----------------------------------------------------------------------------------------------
+% 1. Share over time: one graph per scenario
+%-----------------------------------------------------------------------------------------------
 for s = 1:n_scen
-    name      = scenarios{s, 1};
-    unit      = scenarios{s, 3};
-    ref_zones = scenarios{s, 4};
-    ref_value = scenarios{s, 5};
+    name = scenarios{s, 1};
 
     disp(" ")
     disp("Scenario: " + name)
 
-    %1. Share over time
-    nexttile
     share_file = fullfile(combined_folder, name + "_arab_share.csv");
     if ~isfile(share_file)
         disp("no share file")
-    else
-        S = readtable(share_file);
-        hold on                                   % min-max of all runs
-        plot(S.year, S.arab_share_mean, 'b', 'LineWidth', 1.5, 'Color', [0, 0.3270, 0.610])                    % mean of all runs
-        in_period = year >= min(S.year) & year <= max(S.year);
-        scatter(year(in_period), real_arab_share(in_period), 40, 'r', 'filled', MarkerFaceColor=[0.1, 0.65, 0.1])   % real data
-        hold off
-        xlabel("Time (years)",FontSize=16)
-        ylabel("Arab share",FontSize=16)
-        legend("min-max (" + S.n_runs(1) + " runs)", "real share", "real", 'Location', 'northwest')
-        disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.arab_share_mean(end))
+        continue
     end
+    S = readtable(share_file);
+
+    fig = figure('Position', [100 100 700 450]);
+    hold on
+    plot(S.year, S.arab_share_mean, 'LineWidth', 1.5, 'Color', [0, 0.3270, 0.610])                % mean of all runs
+    in_period = year >= min(S.year) & year <= max(S.year);
+    scatter(year(in_period), real_arab_share(in_period), 40, 'filled', MarkerFaceColor=[0.1, 0.65, 0.1])   % real data
+    hold off
+    xlabel("Time (years)", FontSize=16)
+    ylabel("Arab share", FontSize=16)
+    legend("model mean (" + S.n_runs(1) + " runs)", "real share", 'Location', 'northwest')
+    disp("share: " + S.n_runs(1) + " runs, final arab share = " + S.arab_share_mean(end))
+
+    exportgraphics(fig, fullfile(figure_folder, "share_" + name + ".png"), 'Resolution', 300)
 end
 
+%-----------------------------------------------------------------------------------------------
+% 2. Difference per zone: only for the calibration and the paper simulation (s = 1, 2)
+%-----------------------------------------------------------------------------------------------
 for s = 1:2
-    %2. Zones
+    name      = scenarios{s, 1};   % the parameters of THIS scenario (not the last one of the loop above)
+    unit      = scenarios{s, 3};
+    ref_zones = scenarios{s, 4};
+    ref_value = scenarios{s, 5};
+    ref_name  = scenarios{s, 6};
+
     zone_file = fullfile(combined_folder, name + "_zones.csv");
     if ~isfile(zone_file)
-        disp("no zone file")
-        nexttile
+        disp("no zone file for " + name)
         continue
     end
     Z = readtable(zone_file);
@@ -103,16 +116,20 @@ for s = 1:2
     reference(found) = ref_value(position(found));
 
     x = 1:length(zones);
-
-    %2. Difference per zone
     difference = fraction_arab - reference;
-    nexttile
-    bar(x, difference, "Color", [0, 0.4470, 0.7410])
+
+    fig = figure('Position', [100 100 700 450]);
+    bar(x, difference, 'FaceColor', [0, 0.4470, 0.7410])
     xticks(x)
     xticklabels(zones)
-    xlabel("2022 Statistical area",FontSize=16)
+    xlabel("2022 Statistical area", FontSize=16)
     ylabel("Model - " + ref_name, FontSize=16)
 
-    rmse = sqrt(mean(difference(~isnan(difference)).^2));
-    disp("zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
+    valid = ~isnan(difference);
+    rmse = sqrt(mean(difference(valid).^2));
+    disp(" ")
+    disp(name + ", zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
+    disp("mean difference = " + mean(difference(valid)) + ", mean absolute difference = " + mean(abs(difference(valid))))
+
+    exportgraphics(fig, fullfile(figure_folder, "difference_" + name + ".png"), 'Resolution', 300)
 end
