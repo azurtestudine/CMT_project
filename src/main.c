@@ -1036,29 +1036,6 @@ int main(void){
              "../data/distribution_1995.csv",
              "../results/simulation", "real_distribution_2022", "../results/simulation/real_arab_share_2022.csv");
 
-    // ---------- Scenario 4: simulation 1995 -> 2022, real in-migration + more tolerant (real_z) ----------
-    year_start = 1995;
-    year_end = 2022;
-    La_jew = 0.3;
-    La_arab = 0.03;
-    a_h = 0.05;
-    a_p = 0.05;
-    share_in_jew = 0.9;
-    share_in_muslim = 0.067;   // Christians = 0.033
-    double dh_4[3][2] = {
-        [Aj] = {[oriental]= zero, [block]= zero}, 
-        [Am]= {[oriental]= zero, [block]= zero}, 
-        [Ac]= {[oriental]= zero, [block]= zero} 
-    };
-    double dp_4[3][3] = {
-        [Aj] = {[Aj] = zero,         [Am] = low, [Ac] = low},
-        [Am] = {[Aj] = low,         [Am] = zero,      [Ac] = very_low},
-        [Ac] = {[Aj] = very_low, [Am] = low,       [Ac] = zero}
-    };
-    scenario(n, number_buildings, number_areas, year_start, year_end,
-             La_jew, La_arab, a_h, a_p, share_in_jew, share_in_muslim, dh_4, dp_4,
-             "../data/distribution_1995.csv",
-             "../results/simulation", "real_z_distribution_2022", "../results/simulation/real_z_arab_share_2022.csv");
-
+             
     return 0;
 }
