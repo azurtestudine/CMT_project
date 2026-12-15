@@ -33,7 +33,6 @@ Templates for .tex and .odt formats are provided in "docs/". The formatting can 
 **Dependencies**  
 Describe the operating system, programs (MATLAB/Python/C), version numbers, and external packages that need to be installed to run the program. Canonically, it should run on the SIE Linux VDI, but if you require a different configuration (e.g., more updated MATLAB version) you can state it here. 
 
-
 **Build**  
 Describe how the C program should be compiled (using gcc or mex). The executable or shared object file can be placed in the "bin/" directory.  
 **Execute**  
