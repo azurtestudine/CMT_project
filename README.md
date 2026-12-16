@@ -44,3 +44,7 @@ List the authors of the code.
 Describe sources of data here.  
 **Code**  
 We used two large language models, Claude (Anthropic) and Lumo (Proton), as tools to help us gain efficiency, debug and correct parts in our code. For measurement calculations, we have found and given AI all the formulas and methods to calculate the possible Arab share range in each statistical area. For the code itself, AI has made the prompt of "File reading" and strongly guided us through "3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies". LLMs have moreover helped us choose the parameters that fit our model inputs best for the additional 1995--2022 simulations. We reviewed and understood all the code.
+
+
+**Maps (QGIS)**
+colour_plate_values.csv gives, for each statistical area, the observed Arab fraction in 2022 (arab_min × 0.15 + arab_max × 0.85, from data/yaffo_zones_final.csv) and the simulated one (mean over the runs of the paper scenario, from results/combined/paper_1995_2022_distribution.csv). In QGIS, the buildings were turned into Voronoi polygons, dissolved by statistical area (ModelRegio), clipped with a concave hull (enveloppe.gpkg) and joined with this CSV to colour each area. The result is Results Polygones.png.
