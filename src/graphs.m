@@ -141,6 +141,7 @@ for s = 1:2
 
     difference = fraction_arab - reference;
     ax = nexttile;
+    ylim([-0.7 0.7])
     bar(x, difference, 'FaceColor', [0, 0.4470, 0.7410])   % bars have no "Color" property
     xticks(x)
     xticklabels(zones)
