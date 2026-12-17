@@ -20,14 +20,14 @@ In the "calibration" and "simulation" folders:
 * `arab_share` file refers to the mean arab population and agent share accross all runs, per iteration.
 * `results_N_distribution_X` files refer to the distribution in the year X for the Nth run. Files in the "combined" folder folow the same notation with minor changes.
 
-In the "combined" folder:
-* d
+In the "combined" folder, for each scenario:
+* `scenario_distribution` files contain contain the assembled distribution per year with additionnal information, such as maximum or minium shares.
+* `scenario_share` files contain the arab share, in agent and population per year, with additionnal statistical information.
 
-In the "figures" folder contains the figures of  
-
+The "figures" folder contains all the graphs used to describe our simulation.  
 
 ### Report
-The report in .tex format is available in `docs/report.pdf`. 
+The report in .pdf format is available in `docs/report.pdf`. 
 
 ## Running the program
 ### Dependencies
@@ -41,9 +41,21 @@ Describe the operating system, programs (MATLAB/Python/C), version numbers, and 
 |MATLAB toolboxes|None|None|
 
 ### Build 
-Describe how the C program should be compiled (using gcc or mex). The executable or shared object file can be placed in the "bin/" directory.  
+The C files are built with GCC during the execution of the shell script. 
 ### Execute  
-Describe how the program should be executed. Ideally, it will be automated to one line of code in a terminal running Bash (e.g., `matlab -batch src/myscript`), with the outputs generated to "results/".  
+After changing the directory to the location of the project, the file needs to be granted execution permission. 
+
+```bash
+cd /path/CMT_project/bin
+chmod +x run.sh
+```
+
+Then, the program can be executed using:
+
+```bash
+./run.sh
+```
+
 ### Contributors 
 * Elena Fugazza
 * Nolan Berger
@@ -73,10 +85,10 @@ as LA and 1955 distributions, which is why the latter have been estimated in our
 [1] Entity-Based Modeling of Urban Residential
 Dynamics: The Case of Yaffo, Tel Aviv
 
-Data sources are also documented in `/docs/report.pdf`.
+Data sources are also documented in the report.
 
 ### Code 
-We used two large language models, Claude (Anthropic) and Lumo (Proton), as tools to help us gain efficiency, debug and correct parts in our code. For measurement calculations, we have found and given AI all the formulas and methods to calculate the possible Arab share range in each statistical area. For the code itself, AI has made the prompt of "File reading" and strongly guided us through "3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies". LLMs have moreover helped us choose the parameters that fit our model inputs best for the additional 1995--2022 simulations. We reviewed and understood all the code.
+We used two large language models, Claude (Anthropic) and Lumo (Proton), as tools to help us gain efficiency, debug and correct parts in our code. For measurement calculations, we have found and given AI all the formulas and methods to calculate the possible Arab share range in each statistical area. For the code itself, AI has made the prompt of "File reading", the shell script and strongly guided us through "3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies". LLMs have moreover helped us choose the parameters that fit our model inputs best for the additional 1995--2022 simulations. We reviewed and understood all the code.
 
 
 ### Maps (QGIS)
