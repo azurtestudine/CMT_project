@@ -21,7 +21,7 @@ yaffo_zones = yaffo_data(:,1);
 % Arab assimilation 2 scenario of the paper in 1995 (colour plate 4b)
 aa2_zones  = [711  715  721  722  723  724  1511 1512 1513 1514 1515 1521 1522 1523 1524 1525 1526].';
 aa2_values = [0.27 0.04 0.31 0.24 0.05 0.04 0.08 0.86 0.85 0.52 0.88 0.16 0.30 0.36 0.36 0.04 0.04].';
-n_zones = length(aa2_zones)
+n_zones = length(aa2_zones);
 
 %distribution 2022
 factor = 0.85; % the real fractions are more close to the maximum possible values

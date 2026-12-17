@@ -1,12 +1,3 @@
-#!/bin/bash
-# -----------------------------------------------------------------------------------------------
-# run.sh - runs the whole project and reproduces the results of the report
-#   1. compiles the C model (src/main.c, model.c, input_output.c -> bin/main)
-#   2. empties the old results (otherwise the new runs are added to the old ones)
-#   3. runs every scenario (N_RUNS = 100 runs each, see src/common.h)
-#   4. combines the runs and draws the graphs with MATLAB (results/combined, results/figures)
-# Usage, from anywhere: bash bin/run.sh
-# -----------------------------------------------------------------------------------------------
 set -e                                   # stop at the first error
 cd "$(dirname "$0")/.."                  # project root
 
