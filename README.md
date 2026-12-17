@@ -20,11 +20,11 @@ In the "calibration" and "simulation" folders:
 * `arab_share` file refers to the mean arab population and agent share accross all runs, per iteration.
 * `results_N_distribution_X` files refer to the distribution in the year X for the Nth run. Files in the "combined" folder folow the same notation with minor changes.
 
-In the "combined" folder:
-* d
+In the "combined" folder, for each scenario:
+* `scenario_distribution` files contain contain the assembled distribution per year with additionnal information, such as maximum or minium shares.
+* `scenario_share` files contain the arab share, in agent and population per year, with additionnal statistical information.
 
-In the "figures" folder contains the figures of  
-
+The "figures" folder contains all the graphs used to describe our simulation.  
 
 ### Report
 The report in .tex format is available in `docs/report.pdf`. 
