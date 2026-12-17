@@ -21,6 +21,7 @@ yaffo_zones = yaffo_data(:,1);
 % Arab assimilation 2 scenario of the paper in 1995 (colour plate 4b)
 aa2_zones  = [711  715  721  722  723  724  1511 1512 1513 1514 1515 1521 1522 1523 1524 1525 1526].';
 aa2_values = [0.27 0.04 0.31 0.24 0.05 0.04 0.08 0.86 0.85 0.52 0.88 0.16 0.30 0.36 0.36 0.04 0.04].';
+n_zones = length(aa2_zones)
 
 %distribution 2022
 factor = 0.85; % the real fractions are more close to the maximum possible values
@@ -136,17 +137,24 @@ for s = 1:2
     difference = fraction_arab - reference;
     ax = nexttile;
     bar(x, difference, 'FaceColor', [0, 0.4470, 0.7410])   % bars have no "Color" property
-    ylim([-0.7 0.7])
+    axis([0 n_zones+1 -0.6 0.6])
     xticks(x)
     xticklabels(zones)
     xlabel("2022 Statistical area",FontSize=16)
     ylabel("Model - " + ref_name, FontSize=16)
-
+    
     valid = ~isnan(difference);
     rmse = sqrt(mean(difference(valid).^2));
-    disp(name + ", zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
-    disp("mean difference = " + mean(difference(valid)) + ", mean absolute difference = " + mean(abs(difference(valid))))
+    text(ax, 0.06, 0.15, sprintf('RMSE = %.3f', rmse), ...
+        'Units', 'normalized', ...
+        'VerticalAlignment', 'top', ...
+        'EdgeColor', [0.3 0.3 0.3], ...
+        'LineWidth', 0.3,...
+        'BackgroundColor', 'w', ...
+        'Margin', 5, ...
+        'FontSize', 12)
 
+    disp(name + ", zones (" + unit + "): RMSE against " + ref_name + " = " + rmse)
     exportgraphics(ax, fullfile(figure_folder, "difference_" + name + ".png"), 'Resolution', 300)
 end
 
