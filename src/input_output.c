@@ -1,7 +1,7 @@
 #include "common.h"
 
 // 1. File reading
-// Function prompted by AI 
+// Function prompted by AI (Claude,Anthropic)
 
 // Building data
 struct building building_list[MAX_BUILD];
@@ -34,7 +34,7 @@ int read_building(struct building * building_list) {
         b.id = atoi(token);
 
         token = strtok(NULL, ",");
-        b.style = 1 - atof(token);     
+        b.style = 1 - atof(token); // because the number associated to each style is inverted in the paper and data (see report)    
         token = strtok(NULL, ",");
         b.capacity = atoi(token);
 
