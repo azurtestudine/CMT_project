@@ -11,7 +11,7 @@ distributions) and writes the result files of results/.
 // Building data
 struct building building_list[MAX_BUILD];
 int read_building(struct building * building_list) {
-    FILE*f =fopen ("../data/BasicBuildingsShp_attributs.csv", "r" );
+    FILE*f =fopen ("../data/BasicBuildingsShp_attributs.csv", "r" ); //reads id, style, capacity, area
     
     if (f==NULL) {
         perror("Error");
@@ -56,7 +56,7 @@ int read_building(struct building * building_list) {
 
 // Neighbors data    
 int read_neighbors(struct building * building_list, int number_buildings){
-    FILE*f =fopen ("../data/Neighborhoods.csv", "r" );
+    FILE*f =fopen ("../data/Neighborhoods.csv", "r" ); // reads ids of each building's neighbors
     
     if (f==NULL) {
         perror("Error");
@@ -104,7 +104,7 @@ int read_neighbors(struct building * building_list, int number_buildings){
 // Area data
 struct area area_list[MAX_AREA];
 int read_area(struct area * area_list) {
-    FILE *f = fopen("../data/yaffo_zones_final.csv", "r");   
+    FILE *f = fopen("../data/yaffo_zones_final.csv", "r");  //reads ids, 2022 population and buildings of each area 
     if (f == NULL) {
         perror("Error");
         return -1;
@@ -158,7 +158,7 @@ int read_area(struct area * area_list) {
     return n;
 }
 
-int read_distribution(const char *filename, double *dist) {
+int read_distribution(const char *filename, double *dist) { //reads an initial distribution (zone and jew, muslim, christian and other share)
     FILE *f = fopen(filename, "r");
     if (f == NULL) {
         perror("Error");

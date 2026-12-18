@@ -4,7 +4,7 @@ runs each of them N_RUNS (n=100) times and writes the results in results/.
 * Model: Benenson, Omer & Hatna (2002)
 */
 
- #include "common.h"
+#include "common.h"
 
 // One run: places the initial households, simulates N_steps years and writes the results.
 int one_run(int number_buildings, int number_areas, double *distribution,

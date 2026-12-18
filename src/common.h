@@ -1,5 +1,5 @@
 /*
-This file defines onstants, structures, global variables and functions shared by
+This file defines constants, structures, global variables and functions shared by
 main.c, model.c and input_output.c.
 Values are taken from Benenson, Omer & Hatna (2002).
 */
