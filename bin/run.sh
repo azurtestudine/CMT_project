@@ -1,3 +1,4 @@
+#!/bin/bash
 set -e                                   # stop at the first error
 cd "$(dirname "$0")/.."                  # project root
 
