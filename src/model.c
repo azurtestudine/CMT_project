@@ -1,4 +1,10 @@
-#include "common.h"
+/*
+This file set the entity-based model: initial placement of households, dissonance, migration
+step and Arab share in each area.
+Model: Benenson, Omer & Hatna (2002)
+*/
+
+ #include "common.h"
 
 double L_jew;
 double L_arab;

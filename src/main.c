@@ -1,4 +1,10 @@
-#include "common.h"
+/*
+This file defines the three scenarios (calibration betwee 1955-1995, two simulations scenarios between 1995-2022),
+runs each of them N_RUNS (n=100) times and writes the results in results/.
+* Model: Benenson, Omer & Hatna (2002)
+*/
+
+ #include "common.h"
 
 // One run: population, simulation, result files
 int one_run(int number_buildings, int number_areas, double *distribution,

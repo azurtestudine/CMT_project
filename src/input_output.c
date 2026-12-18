@@ -1,3 +1,8 @@
+/*
+This files reads the input files of data/. (buildings, neighbours, areas, initial
+distributions) and writes the result files of results/.
+*/
+
 #include "common.h"
 
 // 1. File reading
