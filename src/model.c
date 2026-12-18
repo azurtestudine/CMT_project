@@ -281,7 +281,7 @@ void shuffle_order(int n) {
     }
 }
 
-// One year of migration: marking potential migrants, in-migration, choice among 10 vacancies (in order of attractivness), moving, and leaving the city.
+// One year of migration: marking potential migrants, in-migration, choice among 10 vacancies (in order of attractiveness), moving, and leaving the city.
 // It returns the number of agents who moved.
 int migration(int number_buildings) {
 
