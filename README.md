@@ -89,6 +89,5 @@ Data sources are also documented in the report.
 ### Code 
 We used two large language models, Claude (Anthropic) and Lumo (Proton), as tools to help us gain efficiency, debug and correct parts in our code. For measurement calculations, we have found and given AI all the formulas and methods to calculate the possible Arab share range in each statistical area. For the code itself, AI has made the prompt of "File reading", the shell script and strongly guided us through "3.2.2 Step 2: Estimating the attractiveness Q(D) of vacancies". LLMs have moreover helped us choose the parameters that fit our model inputs best for the additional 1995--2022 simulations. We reviewed and understood all the code.
 
-
 ### Maps (QGIS)
 The colour plates of the report (Section 4) were made in QGIS using for each statistical area, both the observed (from data/yaffo_zones_final.csv) and the simulated one (from results/combined/paper_1995_2022_distribution.csv). In QGIS, the buildings were turned into Voronoi polygons, grouped by statistical area (ModelRegio), trimmed to follow the outer boundary of the area as closely as possible and joined with these values to colour each area.  
