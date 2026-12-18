@@ -4,12 +4,11 @@ The goal of the program is to simulate the residential segregation in the Yaffo 
 ### Input files  
 | File                              | description |
 | --------                          | ------- |
-| arab_share                        |Measures of the arab population share in the yafo area per year.    |
-| BasicBuildingsShp_attributs       |List of buildings, their style, capacity and model region.     |
-| distribution_1955                 |The ethnic share of the year 1955 per statistical area used to setup simulations.|
-| distribution_1995                 |The ethnic share of the year 1995 per statistical area used to setup simulations.|
-| Neighborhoods.csv                 |List of buildings, their style, capacity and model region.     |
-| BasicBuildingsShp_attributs.csv   |List of buildings and their neighbors buildings per id.     |
+| arab_share.csv                        |Measures of the arab population share in the yafo area per year.    |
+| BasicBuildingsShp_attributs.csv      |List of buildings, their style, capacity and model region.     |
+| distribution_1955.csv                 |The ethnic share of the year 1955 per statistical area used to setup simulations.|
+| distribution_1995.scv                 |The ethnic share of the year 1995 per statistical area used to setup simulations.|
+| Neighborhoods.csv                 |List of buildings, their style, capacity and model region.     |   |
 | yaffo_zones_final.csv             |File containing per statistical area, the ancient, actual ids, number and id of buildings as well as the total numbers of dwellings. It includes our calculations and estimation for population shares in 2022.   |
 
 
@@ -77,7 +76,7 @@ as LA and 1955 distributions, which is why the latter have been estimated in our
 | File                              | Source |
 | --------                          | ------- |
 | arab_share,  yaffo_zones_final.csv|ICBS 2022 census, citypopulation.de and [1] |
-| BasicBuildingsShp_attributs, Neighborhoods.csv,  BasicBuildingsShp_attributs.csv  | Dr.Erez Hatna|
+| BasicBuildingsShp_attributs.csv, Neighborhoods.csv | Dr.Erez Hatna|
 | distribution_1955                 |[1]|
 | distribution_1995                 |[1]|
 
