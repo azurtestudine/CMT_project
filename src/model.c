@@ -4,7 +4,7 @@ step and Arab share in each area.
 Model: Benenson, Omer & Hatna (2002)
 */
 
- #include "common.h"
+#include "common.h"
 
 double L_jew;
 double L_arab;
@@ -30,6 +30,7 @@ void addElement(int* arr, int* size, int max_size, int value) {
     *size += 1;
 }
 
+// Places the initial households of each area in random buildings of that area and returns the number of households placed
 int setup(double distribution[5*MAX_AREA],
           struct area *area_list, 
           int n_area,
@@ -65,7 +66,7 @@ int setup(double distribution[5*MAX_AREA],
         for (int j = 0; j < n; j += 1) {
             area_capacity += building_list[available_buildings[j] - 1].capacity;
         }
-        int max_households = (int)floor(area_capacity * OCCUPANCY_MAX);
+        int max_households = (int)floor(area_capacity * OCCUPANCY_MAX);  // The number of households is reduced if the area is too full.
         if (n_households > max_households) {
             double scale = (double)max_households / n_households;
             n_jew = (int)floor(n_jew * scale);
@@ -280,7 +281,8 @@ void shuffle_order(int n) {
     }
 }
 
-// One time step of migration. Returns the number of agents who moved.
+// One year of migration: marking potential migrants, in-migration, choice among 10 vacancies (in order of attractivness), moving, and leaving the city.
+// It returns the number of agents who moved.
 int migration(int number_buildings) {
 
     //3.2.1 Step 1: Marking potential migrants, with probability P(D)
@@ -440,7 +442,7 @@ int migration(int number_buildings) {
     return number_moves;
 }
 
-// Share of Arab population in Yaffo for each iteration
+// Share of Arab population in Yaffo for each iteration (in persons (population_share) and households (agent_share))
 void calculate_arab_share(double *population_share, double *agent_share) {
     double pop_jew_count = 0;
     double pop_arab_count = 0;

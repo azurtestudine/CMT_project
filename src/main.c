@@ -6,7 +6,7 @@ runs each of them N_RUNS (n=100) times and writes the results in results/.
 
  #include "common.h"
 
-// One run: population, simulation, result files
+// One run: places the initial households, simulates N_steps years and writes the results.
 int one_run(int number_buildings, int number_areas, double *distribution,
             const char *results_folder, const char *results_name, const char *share_file_name) {
 
@@ -54,7 +54,7 @@ int one_run(int number_buildings, int number_areas, double *distribution,
     return 0;
 }
 
-// Each scenario takes in different parameters and the main runs each scenario separately
+// Each scenario takes in different parameters and the dissonance tables dh and dp, and the main runs each scenario separately N_RUNS times. 
 int scenario(int n_runs, int number_buildings, int number_areas,
              struct scenario_parameters p, double dh[3][2], double dp[3][3]) {
 
@@ -88,6 +88,7 @@ int scenario(int n_runs, int number_buildings, int number_areas,
     return 0;
 }
 
+// Reads the buildings, areas and neighbours once, then runs every scenario of the table (with different in migration).
 int main(void){
 
     srandom(time(NULL) + getpid());   
