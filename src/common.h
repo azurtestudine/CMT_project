@@ -98,7 +98,7 @@ struct scenario_parameters {
     const char *share_file;
 };
 
-// Global variables (defined in io.c and model.c)
+// Global variables (defined in input_output.c and model.c)
 extern struct building building_list[MAX_BUILD];
 extern struct area area_list[MAX_AREA];
 extern struct household agent_list[MAX_AGENTS];

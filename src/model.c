@@ -44,7 +44,7 @@ int setup(double distribution[5*MAX_AREA],
         int available_buildings[n];
         memcpy(available_buildings, area_list[k].house_ids, n * sizeof(int));
 
-        double jew_percent = distribution[5*k+1] + distribution[5*k+4];
+        double jew_percent = distribution[5*k+1] + distribution[5*k+4]; //note that the "other" category is included in this percentage
         double muslim_percent = distribution[5*k+2];
         double christian_percent = distribution[5*k+3];
 
