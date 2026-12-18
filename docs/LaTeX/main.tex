@@ -1,0 +1,521 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,array}
+\usepackage[labelfont=bf,labelsep=period,font=small,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage{parskip}                
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{textcomp}
+\usepackage{breakurl}
+\usepackage[numbib]{tocbibind}
+\usepackage[hidelinks]{hyperref}
+
+
+% compact section titles
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex minus .2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .3ex minus .2ex}{0.3ex}
+\setlength{\parskip}{0.5em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+% let figures share a page with text
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+% no single lines left alone at the top or bottom of a page
+\widowpenalty=10000
+\clubpenalty=10000
+\setcounter{equation}{0}
+
+\begin{document}
+\noindent\includegraphics[height=1cm]{./media/epfl_logo.png}
+\vspace{2mm}
+
+\begin{center}
+{\Large\bfseries Testing a Schelling-type model of Yaffo's residential dynamics against the 2022 census\par}
+\vspace{0.6em}
+Elena Fugazza, Nolan Berger -- EPFL, December 2026, Computational Methods and Tools
+\newline
+\end{center}
+
+\begin{center}
+\textbf{Research question:} Can a model calibrated on
+Yaffo's residential dynamics between 1955 and 1995 still
+explain the area's ethnic composition in 2022?
+\end{center}
+
+\vspace{50mm}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{./media/image0.png}
+\caption{View of Yaffo (Jaffa) in 1867--1870 \cite{wiki_jaffa}.}
+\end{figure}
+
+\newpage
+\section{Deviations from project proposal}
+
+The first deviation concerns the model itself. The proposal described
+the simplified threshold rule summarized by \cite{benenson_schelling_2009}, with two groups. The final project implements the full model of  \cite{benenson_entity-based_2002} instead. Additionally, instead of a grid,
+the city is built from the real 1995 buildings layer, with neighbors
+defined by Voronoi adjacency.
+
+The second main deviation concerns the comparison with reality. The
+proposal only planned to compare the Arab share of Yaffo as a whole.
+However, we obtained the 2022 census figures per statistical area and
+could therefore compare not only the total Arab share, but also the
+ethnic composition of each statistical area.
+
+Finally, a few choices in the setup and calibration changed. The end
+year was set to 2022 instead of 2024, to match the census. The
+1995--2022 simulations start from the observed 1995 distribution, not
+from the state the model reaches in 1995. Besides the frozen parameters of the paper, we also tested another scenario with modified in-migration (85\% Jews, 10\% Muslims and 5\% Christians among the in-migrants, instead of two thirds of Jews in the paper), to see what would have to change to better reproduce the
+total Arab share.
+
+\section{Introduction to the problem}
+
+Where people choose to live is rarely random. Personal background and
+the composition of the surrounding neighborhood can strongly influence
+this decision. This is the idea behind Schelling's
+segregation model \cite{schelling_dynamic_1971}:individual preferences about
+neighbors can lead to a strongly segregated city, and can to some
+extent predict a region's composition.
+
+Yaffo (Jaffa), the southern, mixed Arab and Jewish part of the
+municipality of Tel Aviv--Yafo, is a well-documented case. Benenson, Omer
+\& Hatna (2002) \cite{benenson_entity-based_2002} showed that an entity-based extension of
+Schelling's model reproduces Yaffo's
+residential dynamics between 1955 and 1995. In their model, households
+of three groups (Jews, Muslim Arabs, and Christian Arabs) move between
+the real buildings of the city. They react both to their neighbors and
+to the architectural style of their building. Since 1995, however, the
+area has changed a lot, notably through gentrification, new construction
+and housing policy. Studying whether the mechanisms that shaped Yaffo in
+the second half of the 20th century are still at play can help us
+to understand the limits of the model.
+
+This project is an opportunity to test a model against reality. We implement the Yaffo model on the real building stock and recalibrate
+it on the 1955--1995 period. We then run it from the observed 1995
+distribution to 2022 and compare it with the 2022 census \cite{noauthor_central_nodate}, both for Yaffo
+as a whole and for each statistical area. Where the model succeeds,
+preferences alone may still explain how the city evolves. Where substantial differences are noticed, parameters that the model leaves out (such as the cost of living) are what shape residential choices and the urban and demographic growth.
+
+The scope of the project is limited to Yaffo and to the residential
+choices of Jewish, Muslim, and Christian households, driven by their
+preferences towards neighbors and building style. We consider a
+calibration over 1955--1995 and two simulations over 1995--2022. The
+comparison with observations is made on the scale of statistical areas,
+since observations at the level of buildings or households were not
+available for 2022.
+
+\section{Approach used}
+
+An entity-based model refers to a model composed of two interacting
+layers, in our case the mobile households agents and the immobile buildings. Households are characterized
+only by their group (Jewish, Muslim, or Christian). Buildings contain attributes such as style ranging from
+block to oriental, capacity, adjacent buildings and the statistical
+area in which they are located. The calibration over 1955--1995 is used to
+check our implementation and set the parameters that the paper does
+not explicitly give. The simulations over 1995--2022 apply this model to the present ethnic distribution to see if similar residential dynamics can be observed. 
+
+\subsection*{Base assumptions}
+
+We assume that a householder's residence is solely
+determined by the characteristics of the dwelling, adjacent dwellings and the neighborhood
+population (neighbors). Each building is represented by a Voronoi
+polygon placed at the building's geographic location. Two buildings are neighbors if
+their polygons share an edge; the original study also used distance and
+street rules, which we did not implement. The information used to
+construct the building layer and all buildings' characteristics
+originated from the 1995 Population Census conducted in Israel by the ICBS. We assume a fixed household size per group over the years: 2.25,
+4.31 and 3.05 persons for Jewish, Muslim and Christian households
+, respectively (\cite{benenson_entity-based_2002}, Table 6).
+
+\subsection*{Method}
+
+The first step towards simulating the model was the collection and
+preparation of model inputs, which proved to be the most time-consuming
+part of the project. Israel's population statistics are
+not easily accessible from abroad, so we first had to use VPNs to reach
+the website of the Central Bureau of Statistics. The boundaries
+and numbering of statistical areas changed between the 1995 and 2022
+censuses, so we compared each zone one by one, using maps from both
+periods, to establish a correspondence between the 1995 areas of the
+original study and the 2022 areas (Appendix). Since the 2022 census only gives
+approximate shares for the main religious groups of each statistical
+area, we completed the missing information with estimates from
+\cite{noauthor_city_nodate} and derived a range of plausible values for each zone.
+For 1995, we directly used the Arab fraction of each statistical area
+shown in color plate 4(d) of \cite{benenson_entity-based_2002}. Reconstructing the
+1955 distribution was more difficult: the paper gives some information
+in households and some in population, and the Arab areas mentioned in
+the text do not match those shown in color plate 2(b). Here too, we
+calculated approximations that satisfied these constraints as closely as
+possible.
+
+To define the list of neighbors of each building in each statistical are, we used the building and neighborhood files provided to us by Erez Hatna, whom we contacted throughout the project. We visualized Voronoi polygons on QGIS, each of them representing a building. Each step was then manually
+checked by comparing the number of dwellings per zone with the
+original study and by counting the oriental and block buildings and the
+total capacity of each statistical area.
+
+The second step was the reimplementation of the model in C. Since the
+paper only provides the model's rules, equations and
+tables, we developed the code from the ground up. The general code for
+one run consists of three main parts: initialization, iterations and
+output of the results.
+
+The initialization defines the constants of the chosen scenario and
+places the agents in the city according to the initial distribution file
+and setup.
+
+Then for a set number of iterations, we repeated the following process. An iteration starts by adding each resident to the set \(M\) of
+potential migrants with probability \(P(D)\). Then in-migration is
+simulated, new agents are `fabricated'
+and appended to \(M\). The set \(H\) of all buildings with vacant
+dwellings is defined and every agent of \(M\) estimates the
+attractiveness \(Q(D) = 1 - P(D)\) of 10 random vacancies among \(H\).
+
+After trying to occupy vacant residences, residents who failed to
+resettle leave the city with probability \(L_{A}\), otherwise stay. The probability \(P(D)\) of leaving the current dwelling depends on the dissonance level \(D\) of the agent \(A_{i}\):
+\[P(D) = P_{0} + (1 - P_{0})\,D\]
+
+where \(P_{0}=0.05\) and \(D\) combines the partial dissonances \(D_{f}\) towards the house \(D_{h}\) and towards the neighbors \(D_{p}\):
+\[D\left(A, U(H)\right) = 1 - \prod_{i}\left[1 - \alpha_{i}\, D_{fi}\left(A, U(H)\right)\right]\]
+
+where \(\alpha_{i}\) (\(\alpha_{h}\)=\(\alpha_{p}\)= 0.05) is the weight of the factor \(f_{i}\) in the overall dissonance and: 
+\[D_{h}(A_{i},H) = D_{h}(A_{i},H_{0})(1 - S) + D_{h}(A_{i},H_{1})\,S\]
+\[D_{p}(A,U) = \sum_{i} D_{p}(A,U_{i})\, F_{i}\]
+
+where \(H_{0}\) stands for a dwelling in a house of an oriental style and \(H_{1}\) for a dwelling in a house of a block style. \(U(H)\) is the neighborhood of \(H\), \(S\) its style,  \(U_{i}\) a neighborhood of agents of identity i and  \(F_{i}\) the fraction of the agents of identity i
+within \(U(H)\). The values of \(D_{h}\) and \(D_{p}\) are given in Tables A1--A3 (Appendix), taken from \cite{benenson_entity-based_2002}. Each dissonance is drawn from a normal distribution truncated to \([0,1]\), with standard deviation:
+\[ SD = \delta\sqrt{D(1-D)} \quad (\delta = 0.05) \]
+One iteration is summarized in Figure 2.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{./media/image1.png}
+\caption{Steps of one iteration (\(T \rightarrow T + 1\)) of the model. The
+grey step (slow changes of the city infrastructure) is inactive. Taken
+from Benenson, Omer \& Hatna (2002), \cite{benenson_entity-based_2002}.}
+\end{figure}
+
+During the coding of the iterations and the constants' definition, we came across several ambiguities. The probability
+of leaving the city, \(L_{A}\), is given per month (0.1 for
+Jews and 0.01 for Arabs), whereas the simulation runs in yearly steps. A
+direct conversion would give \(L_{A} \approx 0.72\) per year for
+Jews, which proved too high, so we calibrated \(L_{A}\) to best
+reproduce the paper's results and retained 0.3 for Jews
+and 0.03 for Arabs. We also found that the architectural style was coded
+in opposite ways in the paper and in our files: S = 0 denotes oriental
+buildings in the paper, but block buildings in our datasets.
+
+When the program went through all iterations, the results are saved in csv files.
+
+\section{Results}
+
+\subsection{Total Arab share}
+
+In both periods, the simulated population Arab share using AA2 (Arab assimilation 2, see \cite{benenson_entity-based_2002}, Table 7) parameters increases at a very similar
+rate compared to the observed one (respectively +0.21 and +0.22 between
+1955 and 1995, +0.09 and +0.11 between 1995 and 2022; Figure 3, (a) and (c)),
+but remains systematically higher by about 0.05 to 0.08. The model
+therefore reproduces the observed trend, but not the absolute level.
+
+For the calibration (for the population share results), this offset can be explained by several
+approximations and omissions in our implementation compared to the
+original model. First, household sizes are fixed at their 1995 values
+(\cite{benenson_entity-based_2002}, Table 6) throughout the simulation, so
+our model does not account for changes in household size over time.
+Since the Arab share is computed in people, larger Jewish households in
+the early years would have reduced the Arab share. Keeping the 1995
+sizes may therefore have led the model to overestimate the Arab share of
+the population from the very beginning. Measured in households, the unit
+in which the model operates, the simulated Arab share in 1961 is about
+9\%, close to the observed 8\%. Overall, the calibration using agent share reproduces the initial increase much better, but it then grows too slowly and falls below the observed values from 1980 onward (0.24 against 0.30 in 1995). Second, the paper describes the initial
+1955 distribution in two ways that we could not fully reconcile: the
+text gives 450 Muslim and 300 Christian households, and color plate
+2(b) shows the Arab fraction of each initial area. We chose the initial
+distribution that satisfied these constraints as closely as possible,
+but could not meet all of them at once. In particular, the number of
+households in each area is derived from 2022 populations and limited by
+our building capacities, which gives a higher Arab fraction in the
+initial areas (about 67\%) than the 25--50\% shown in color plate 2(b).
+
+In the simulation, this offset reflects the higher initial share (0.37
+instead of 0.30), which results from weighting the observed 1995 zone
+shares by our zone populations and building capacities, since the
+population of each area in 1995 was not available. With the real in-migration, the simulated share reaches 0.415 in 2022, close to the observed 0.41, but only because its slower growth (+0.04 instead of +0.11) compensates for this higher starting point. We therefore cannot conclude that these parameters describe Yaffo's residential dynamics better.
+
+\vspace{3mm}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[height=4.5cm]{./media/image2.png}
+    \caption{Arab share over 1955--1995, in population (solid line) and in agents (dashed line).\textit{ Note: The four green dots are suprisingly set to have the same value both in households and population (see \cite{benenson_entity-based_2002}, Figure 4 and 5 (a)).}}
+    \label{fig:share_calibration}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[height=4.5cm]{./media/image3.png}
+    \caption{Difference of Arab fraction per statistical area in 1995 between our model and the results of \cite{benenson_entity-based_2002}.}
+    \label{fig:difference_calibration}
+  \end{subfigure}
+
+  \vspace{3mm}
+
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[height=4.5cm]{./media/image4.png}
+    \caption{Arab share in population over 1995--2022 for two simulations: with the AA2 parameters (blue) and with the in-migration giving the closest total Arab share to the observed one in 2022 (red). Observed values shown by green dots.}
+    \label{fig:share_simulation}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[height=4.5cm]{./media/image5.png}
+    \caption{Difference of Arab fraction per statistical area in 2022 between our AA2 simulation's results and the 2022 census \cite{noauthor_central_nodate}.}
+    \label{fig:difference_simulation}
+  \end{subfigure}
+
+  \caption{Results of the 1955--1995 calibration (top) and of the 1995--2022 simulations (bottom). Mean of 100 runs.}
+  \label{fig:results}
+\end{figure}
+
+  \vspace{3mm}
+\subsection{Differences per statistical area}
+
+The outputs of our calibration are close to the Arab assimilation 2
+results of the paper (Figure 3 (a), (b); Table 1): the maximum
+deviation is 0.122, the mean absolute difference is 4.6 percentage
+points, and 12 of the 17 areas are within \(\pm\)5 points. The slight positive
+bias of +3.2 points is consistent with the overestimation of the total
+Arab share, and this consistency supports the correctness of our
+implementation of the original model. The same cannot be said about the
+2022 simulation (Figure 3 (c), (d)): the maximum deviation is 0.46,
+the mean absolute difference is 20 percentage points, four times more
+than for the calibration, and the positive bias is 11 points.
+
+\begin{table}[H]
+\centering
+\caption{Deviations of the model from the reference per statistical area (calibration: AA2 results \cite{benenson_entity-based_2002}; simulation: 2022 census \cite{noauthor_central_nodate}).}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Measure} & \textbf{Calibration} & \textbf{Simulation} \\
+\midrule
+Maximum deviation & +0.122 & +0.46 \\
+Mean absolute difference & 0.046 & 0.20 \\
+Bias (mean difference) & +0.032 & +0.11 \\
+RMSE & 0.056 & 0.236 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The model overestimates the Arab fraction in Ajami (zones 1512 and 1515) and in zone 711
+while underestimating it in the southern areas (zones 1525 and 1526) (Figure 4).
+Therefore, while Arab assimilation 2 remains the best compromise
+scenario to reproduce both the total Arab share and, to some extent, the
+differences between zones, the errors in 2022 clearly point towards
+processes that the model does not represent. Part of these deviations
+can also be attributed to our estimates, making our model inputs less
+precise than those of the original study, as explained in Section 3.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{./media/polygones_results.png}
+\caption{Color plates representing the Arab fractions of the population per statistical area in 2022: real (left; estimated from the 2022 census) and simulated with the paper's parameters (AA2 scenario) (right). Maps made in QGIS from the Voronoi polygons of the buildings, grouped by statistical area. \textit{Note: The missing outline template of the color plate in \cite{benenson_entity-based_2002} explains why these color plates have less precise and sharp outlines.}}
+\end{figure}
+
+\section{Conclusion and outlook}
+
+In essence, we reimplemented the entity-based model of \cite{benenson_entity-based_2002} on the real buildings of Yaffo, recalibrated itover
+1955--1995 and ran it until 2022. Our results suggest that the
+residential dynamics observed in Yaffo between 1955 and 1995 still
+explain the overall growth of the Arab population, but can no longer do
+so for its spatial distribution: since 1995, Ajami has become less Arab
+and the southern areas more Arab, the opposite of what the model
+predicts. In 2022, only 5 of the 17 statistical areas are within \(\pm\)10
+percentage points of their real distribution.
+
+These conclusions must be interpreted in light of several limitations.
+First, to stay within the framework of the original model, the
+city's infrastructure is kept fixed: no new construction
+or demolition takes place, and dwelling capacities never change. The
+model also ignores housing prices and household income, and therefore
+cannot represent the gentrification of Yaffo, which has very likely
+shaped residential choices over the last decades \cite{margalit_land_2013}. More generally, the
+demographic and economic changes since 1995 are not taken into account:
+even if the model reproduces the period 1955--1995 without them, the
+same cannot be said for the following 30 years. In-migration is kept at
+a constant rate of 300 potential households per year with fixed
+proportions, and household sizes are kept at their 1995 values. Probably
+the main limitation of our project is that the original model only
+distinguishes Jewish, Muslim and Christian households, whereas
+Israel's population has become more diverse since the
+period studied \cite{bell_ethnic_2023}. The largest wave of immigration in
+Israel's history, over one million people from the
+former Soviet Union, began in 1990 \cite{hacohen_mass_2001}. A significant part of
+these immigrants are of Jewish descent but not recognized as Jewish by
+religious law, and are therefore counted by the Central Bureau of
+Statistics in the "other" category, together with non-Arab Christians. This category, which represents about 10--15\% of the
+population in some of our zones in 2022, has no equivalent in the model.
+More generally, these immigrants are less religious than the rest of the
+Jewish population \cite{theodorou_israeli_2016}, and the 2022 census \cite{noauthor_central_nodate}
+shows that most of Yaffo's residents define themselves
+as secular. Such a population may be more tolerant of all neighbors
+than assumed in the 1995 dissonance tables, which may partly explain why
+the model, calibrated on the earlier period, overestimates segregation
+in 2022. 
+
+Finally, the time step had to be interpreted: we assumed one iteration
+per year and converted the monthly probabilities of leaving the city
+into yearly values. These limitations do not invalidate the comparison.
+Rather, they define what the model can and cannot explain: a mismatch
+between the simulation and the 2022 census records, due to processes
+that the model deliberately leaves out.
+
+To improve the model, a price-related dissonance term could be added to
+capture gentrification, and the building stock could be updated over
+time to include new construction. Household sizes could also evolve with
+time, and the number of in-migrants per year should follow the different
+waves that happen in Israel. All of these extensions would, however,
+require more detailed inputs, such as housing prices and 1995
+populations per statistical area. Once the model is recalibrated and the needed measurements are obtained, one could also define projections for
+future population distribution.
+
+\section{Declarations}
+
+\subsection{Authorship statement}
+
+We both contributed equally to all stages of the project: designing it,
+collecting and preparing the model inputs, building the spatial layers and neighbors lists, reimplementing the model in C and analyzing the simulation
+outputs. Within this shared work, Nolan Berger took the lead on the
+MATLAB scripts used to combine and visualize the results, while Elena
+Fugazza took the lead on writing the report and using QGIS. Both of us
+discussed and revised every step together.
+
+\subsection{Use of AI}
+
+We used one large language model, Claude (Anthropic), to proofread the report and help us (only in very few paragraphs) with vocabulary and sentence structure. No text was generated by AI anew. We reviewed and understood all the corrections made by AI to improve the general flow of the report.
+
+\subsection{Acknowledgements}
+
+We thank Dr. Erez Hatna for answering our questions about the Yaffo
+model and for sharing details of the original model via emails. He has provided us with multiple documents,
+specifically the whole study PDF and the different files about each
+house's ID, nature, capacity as well as .cpg, .shp and .dbf files that
+have helped us visualize each polygon and building in QGIS, and from
+which we have extracted important information for the implementation and
+calibration of our model. His help was crucial for the detailed
+implementation of the entity-based modeling. Dr. Hatna has nevertheless
+not responded to our last email asking for details on parameters such as
+\(L_{A}\) and 1955 distributions, which is why the latter have been
+estimated in our final code.
+
+\clearpage  
+\nocite{*}
+\def\UrlBreaks{\do\/\do-}
+\bibliographystyle{plain}
+\bibliography{citations}
+
+\clearpage
+\section{Appendix}
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+
+\subsection{Dissonance tables}
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative values of dissonance levels (Benenson, Omer \& Hatna, 2002, Table 3)}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Qualitative level} & \textbf{Value of D} & \textbf{95\% confidence interval (\(\delta = 0.05\))} \\
+\midrule
+Zero & 0.00 & -- \\
+Very low & 0.05 & (0.029, 0.071) \\
+Low & 0.20 & (0.161, 0.239) \\
+Intermediate & 0.50 & (0.402, 0.598) \\
+High & 0.80 & (0.761, 0.839) \\
+Very high & 0.95 & (0.929, 0.971) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The confidence interval follows from the truncated normal
+distribution with standard deviation \(\delta\sqrt{D(1 - D)}\).}
+
+\vspace{10mm}
+\begin{table}[htbp]
+\centering
+\caption{Dissonance \emph{D}\textsubscript{h} between an agent and a house (Benenson, Omer \& Hatna, 2002, Table 4)}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Agent's identity} & \textbf{Oriental (S = 0)} & \textbf{Block (S = 1)} \\
+\midrule
+Jewish, \emph{A}\textsubscript{J} & Intermediate & Zero \\
+Arab, \emph{A}\textsubscript{M}, \emph{A}\textsubscript{C} & Zero & High \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{10mm}
+\begin{table}[htbp]
+\centering
+\caption{Dissonance \emph{D}\textsubscript{p} between an agent and a homogeneous neighborhood (Benenson, Omer \& Hatna, 2002, Table 5)}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Agent's identity} & \textbf{Jewish neighbors} & \textbf{Muslim neighbors} & \textbf{Christian neighbors} \\
+\midrule
+Jewish, \emph{A}\textsubscript{J} & Zero & Very high & High \\
+Muslim, \emph{A}\textsubscript{M} & High & Zero & Very low \\
+Christian, \emph{A}\textsubscript{C} & Intermediate & Low & Zero \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{In the Arab assimilation 2 scenario used in this project, the
+dissonance of Arab households towards block houses is lowered from high
+to low, and that of Muslim and Christian households towards Jewish
+neighbors from high to low and from intermediate to very low,
+respectively.}
+
+\clearpage
+\subsection{Area Correspondance}
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between the statistical areas of the 1995 census used in \cite{benenson_entity-based_2002} and those of the 2022 census, with the 2022 population of each area \cite{noauthor_central_nodate}.}
+\label{tab:zones}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{2022 area} & \textbf{1995 area} & \textbf{Quarter} & \textbf{Population 2022} \\
+\midrule
+711  & 711 & 7  & 2140 \\
+715  & 715 & 7  & 970  \\
+721  & 741 & 7  & 2160 \\
+722  & 742 & 7  & 3630 \\
+723  & 743 & 7  & 3630 \\
+724  & 744 & 7  & 2780 \\
+1511 & 721 & 15 & 1010 \\
+1512 & 723 & 15 & 2750 \\
+1513 & 724 & 15 & 1620 \\
+1514 & 725 & 15 & 3240 \\
+1515 & 722 & 15 & 720  \\
+1521 & 731 & 15 & 3540 \\
+1522 & 732 & 15 & 4190 \\
+1523 & 733 & 15 & 2270 \\
+1524 & 734 & 15 & 3610 \\
+1525 & 735 & 15 & 2390 \\
+1526 & 736 & 15 & 3680 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
